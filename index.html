@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio IA</title>
+<meta name="claude:search" content="Ferramenta para criar Reels prontos em poucos minutos: a pessoa informa o @ e o nicho, a IA sugere 10 ganchos e escreve a legenda, ela escolhe um de 10 estilos de edição animada com demonstração, sobe um vídeo curto ou foto e baixa um MP4 vertical. Editor de texto animado sobre vídeo, gerador de ganchos, criador de reels sem aparecer falando.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Lora:wght@500&family=Playfair+Display:ital,wght@1,600&family=Montserrat:wght@800&family=Anton&family=DM+Serif+Display&family=Instrument+Serif&family=Poppins:wght@700&display=swap">
+<style>
+/* VOICE: ferramenta de criador, direta e enérgica, sem enfeite.
+   IDEA: um painel de motor: o reel é o motor ligado, os controles são o painel.
+   PICTURE: a prévia do reel ao vivo e uma vitrine de 10 estilos animados.
+   COLOUR and TYPE: preto e branco com um laranja-ignição; Space Grotesk 700 + Inter.
+   LAYOUT: passos numerados à esquerda, prévia fixa à direita; no celular a prévia vem primeiro. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#5d5d5d,#a8a8a8);--line:light-dark(#e4e4e4,#2a2a2a);--card:light-dark(#f6f6f4,#171717);--acc:#ff5a1f;--accInk:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.brand{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.01em}
+.top{display:flex;align-items:center;gap:12px;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{font-size:20px}.brand b{color:var(--acc)}
+.top .tag{margin-left:auto;font-size:13px;color:var(--mut)}
+.hero{padding:clamp(24px,4vw,48px) max(5vw,16px) 8px;max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.hero p{margin:0;color:var(--mut);max-width:62ch}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.nav a{padding:8px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;max-width:1240px;margin:auto;padding:24px max(5vw,16px) 64px;align-items:start}
+.preview{position:sticky;top:16px;order:2}
+.phone{background:#000;border-radius:28px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+canvas#cv,canvas#scv{display:block;width:100%;aspect-ratio:9/16;border-radius:20px;background:#1b1b1b}
+.pnote{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
+.steps{display:grid;gap:16px;order:1}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;scroll-margin-top:16px}
+.step h2{font-size:22px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;flex:none}
+.sub{margin:0 0 14px;color:var(--mut);font-size:15px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+input[type=text],select,textarea{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{resize:vertical;min-height:84px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg))}
+.fmts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.fm{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;font:inherit}
+.fm canvas{width:100%;aspect-ratio:9/16;border-radius:9px;background:#222;display:block}
+.fm b{font:700 14px "Space Grotesk",sans-serif;line-height:1.2}
+.fm .pt{font-style:normal;font-size:13px;font-weight:600;color:var(--acc);margin-top:-4px}
+.fm small{font-size:12px;color:var(--mut);line-height:1.3}
+.fm[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.btn{min-height:48px;padding:12px 22px;border-radius:999px;border:0;background:var(--acc);color:var(--accInk);font:700 16px "Space Grotesk",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn:disabled{opacity:.5;cursor:wait}
+.hooks{display:grid;gap:8px;margin-top:12px}
+.hook{text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px/1.4 Lora,serif;cursor:pointer;min-height:44px}
+.hook[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.msg{font-size:14px;color:var(--mut);margin:10px 0 0}
+.msg.err{color:#d6331a}
+.edit{margin-top:16px;padding-top:4px;border-top:1px dashed var(--line)}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.rl{display:flex;justify-content:space-between}
+.f-classica{font-family:Lora,serif}.f-elegante{font-family:"Playfair Display",serif;font-style:italic}.f-moderna{font-family:Montserrat,sans-serif;font-weight:800}.f-forte{font-family:Anton,sans-serif;letter-spacing:.02em}
+input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:none;padding:2px;cursor:pointer}
+.file{display:inline-flex;align-items:center}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.out video{width:100%;max-width:260px;border-radius:14px;margin-top:12px;display:block}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.sw{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}
+.sw input{width:20px;height:20px;accent-color:var(--acc)}
+.pal{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sw8{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.sw8[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.remind{margin-top:16px;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.remind b{font-family:"Space Grotesk",sans-serif}
+.foot{font-size:13px;color:var(--mut);text-align:center;padding:0 16px 32px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.preview{position:static;order:0;max-width:300px;margin:auto;width:100%}}
+@media(max-width:420px){.fmts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.tabs{display:flex;gap:6px;margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;color:var(--ink);font:700 15px "Space Grotesk",sans-serif;padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.lnk{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}
+details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--mut);min-height:32px}
+.slist{display:grid;gap:12px}
+.sc{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);cursor:pointer}
+.sc.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.sch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.sch b{font-family:"Space Grotesk",sans-serif;font-size:17px}.sch small{color:var(--mut);font-size:12px}.sch .sp{flex:1}
+.mini{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px}
+.lab{font-size:13px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+.sc textarea{min-height:0}
+.sc input[type=text],.sc textarea,.sc select{font-size:16px;padding:10px 12px}
+.adv{margin-top:10px;font-size:14px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 9%,var(--bg))}
+.alt{margin-top:10px;padding:12px;border:1px dashed var(--acc);border-radius:12px}.alt p{margin:6px 0}
+.cont{font-size:14px;margin:0 0 4px;color:var(--mut)}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pnav b{font-family:"Space Grotesk",sans-serif;text-align:center}
+.bigtxt{font:600 21px/1.35 Inter,sans-serif;margin:2px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.bigtxt.sm{font-size:18px}
+.stick{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed var(--line);background:var(--card)}
+.chip:disabled{opacity:.4}
+.midia{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.mtag{font-size:14px;font-weight:600}.chip.file{display:inline-flex;align-items:center;position:relative}.chip.file input{position:absolute;opacity:0;width:1px;height:1px}
+.ajustes{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ajt{font-family:"Space Grotesk",sans-serif;font-size:16px}
+.smodal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.smodal .box{background:var(--bg);color:var(--ink);border-radius:16px;padding:14px;max-width:380px;width:100%;max-height:92vh;overflow:auto}.smodal img{width:100%;border-radius:10px}
+@media(max-width:480px){.top{flex-wrap:wrap}.top .tag{display:none}.tabs{margin-left:0;width:100%}.tabs button{flex:1}}
+</style>
+<style>
+/* ================= VISUAL CINEMATOGRÁFICO (família RoteiroVox) ================= */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+  --bg:#0b090d;--ink:#f6ede2;--mut:#b3a297;--line:#33292f;--card:#16121a;
+  --acc:#ff9b5a;--accInk:#2a160c;--gold:#f4c27a;--glow:#ffb877}
+html,body{background:#0b090d}
+body{color:var(--ink);
+  background:
+    radial-gradient(1100px 620px at 85% -10%,#5a2f2266,transparent 60%),
+    radial-gradient(900px 600px at -10% 35%,#3b1f3a55,transparent 60%),
+    radial-gradient(800px 500px at 50% 110%,#7a3c1f33,transparent 60%),
+    #0b090d;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:39;background:radial-gradient(ellipse at center,transparent 55%,#000000a8 100%)}
+
+.top{position:sticky;top:0;z-index:30;background:#0b090dcc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #2a2126}
+.brand{font-size:22px;background:linear-gradient(180deg,#fff6e6 20%,#f4c27a 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand b{color:transparent;background:linear-gradient(135deg,#ffd29a,#ff9b5a);-webkit-background-clip:text;background-clip:text}
+.tabs{background:#120e14;border-color:#33292f}
+.tabs button{color:var(--mut)}
+.tabs button[aria-pressed=true]{background:linear-gradient(135deg,#ffd29a,#ff9b5a 55%,#e0703a);color:#2a160c;box-shadow:0 8px 24px -8px #ff8a4aaa}
+
+.hero{position:relative;padding-top:clamp(34px,6vw,72px)}
+.hero h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.03em;background:linear-gradient(180deg,#fff6e6 25%,#f4c27a 75%,#d9863f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 10px 40px #ff9b5a22}
+.hero p{color:#e2cdbd;font-size:1.05rem}
+.nav a{background:#ffb87710;border-color:#ffb87740;color:var(--gold);font-weight:600}
+.nav a:hover{border-color:var(--glow);color:#fff}
+
+.phone{background:linear-gradient(160deg,#2a1f22,#0d0a0e);padding:12px;border-radius:32px;border:1px solid #4a3a3a;
+  box-shadow:0 40px 90px -30px #000,0 0 80px -20px #ff9b5a66,inset 0 1px 0 #ffffff14}
+@media (prefers-reduced-motion:no-preference){.phone{animation:respira 6s ease-in-out infinite}}
+@keyframes respira{50%{box-shadow:0 40px 90px -30px #000,0 0 110px -18px #ff9b5a88,inset 0 1px 0 #ffffff14}}
+canvas#cv,canvas#scv{border-radius:22px}
+.pnote{color:var(--mut)}
+
+.step{background:linear-gradient(180deg,#19141d,#120f15);border-color:#2f262b;border-radius:22px;padding:22px;
+  box-shadow:0 20px 60px -35px #000,inset 0 1px 0 #ffffff0a}
+.step h2{font-size:24px;color:#fbe9d3}
+.n{background:linear-gradient(135deg,#ffd29a,#ff9b5a);color:#2a160c;box-shadow:0 0 18px -4px #ff9b5a99}
+.sub{color:var(--mut)}
+label{color:#ead8c6}
+input[type=text],select,textarea{background:#0e0b11;border-color:#43363d;color:var(--ink)}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--glow);box-shadow:0 0 0 3px #ffb87726;outline:none}
+
+.btn{background:linear-gradient(135deg,#ffd29a,#ff9b5a 55%,#e0703a);color:#2a160c;box-shadow:0 10px 30px -8px #ff8a4a99;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #5a4a4a;box-shadow:none}
+.btn.ghost:hover{border-color:var(--glow)}
+
+.chip,.hook,.fm,.sc,.mini,.remind{background:#0f0c12;border-color:#33292f;color:var(--ink)}
+.chip:hover,.hook:hover,.fm:hover,.sc:hover{border-color:#6a5246}
+.chip[aria-pressed=true],.hook[aria-pressed=true],.sc.on{border-color:var(--glow);background:#2a1d1c;box-shadow:0 0 0 1px var(--glow),0 0 24px -10px #ff9b5a}
+.fm{transition:transform .15s,border-color .15s}
+.fm:hover{transform:translateY(-2px)}
+.fm[aria-pressed=true]{border-color:var(--glow);box-shadow:0 0 0 2px var(--glow),0 16px 40px -18px #ff9b5aaa}
+.fm .pt{color:var(--gold)}
+.hook{font-size:17px}
+.edit,.ajustes{border-top-color:#3a2e34}
+.bar{background:#2a2126}.bar i{background:linear-gradient(90deg,#ffd29a,#ff9b5a)}
+.stick{background:#120e14;border-color:#4a3a3a}
+.adv{background:#2a1d1c}
+.alt{border-color:var(--glow)}
+.msg.err{color:#ff9b7a}
+.lnk{color:var(--gold)}
+.smodal .box{background:#16121a;border:1px solid #33292f}
+.foot{color:#8a7a70}
+.top .tag{display:none}
+</style>
+<script>
+/* Studio IA fora do Claude: IA pela função "studio-ia" do Supabase (chave no servidor) e downloads normais */
+(function(){
+if(window.claude&&window.claude.use)return;
+const SB='https://gbhufykacmacvkhcsqxu.supabase.co';
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiaHVmeWthY21hY3ZraGNzcXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzgwODAsImV4cCI6MjExMTgxNDA4MH0.JSKPttUOBdcqGOKDH8p2mvBZT1C29E7qrBqpsfmldPQ';
+const KEY='studioIA.sessao';
+function sess(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify({a:d.access_token,r:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000}))}catch(e){}}
+async function token(){
+  const s=sess();if(!s)return null;
+  if(Date.now()<s.exp-60000)return s.a;
+  const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON},body:JSON.stringify({refresh_token:s.r})});
+  if(!r.ok)return null;const d=await r.json();save(d);return d.access_token;
+}
+window.studioAuth={SB,ANON,KEY,save,token,sair(){try{localStorage.removeItem(KEY)}catch(e){};location.reload()}};
+function erro(code,msg){const e=new Error(msg);e.code=code;e.message=msg;return e}
+async function chamar(prompt,querJson,opts){
+  const t=await token();if(!t)throw erro('login','Sua sessão expirou. Entre de novo.');
+  const r=await fetch(SB+'/functions/v1/motor-ia',{method:'POST',signal:opts&&opts.signal,headers:{'Content-Type':'application/json',apikey:ANON,Authorization:'Bearer '+t},body:JSON.stringify({acao:'texto',prompt,json:querJson})});
+  let d={};try{d=await r.json()}catch(e){}
+  if(r.status===429)throw erro('rate_limited','Você usou os '+(d.limite||'')+' usos de IA do seu plano neste mês. No dia 1º libera de novo.');
+  if(r.status===403)throw erro('assinatura','Sua assinatura não está ativa.');
+  if(!r.ok)throw erro('ia','A IA não respondeu agora. Tente de novo em instantes.');
+  return d.texto||'';
+}
+const sample=async function(prompt,opts){const text=await chamar(prompt,false,opts);if(opts&&opts.onText)try{opts.onText({text})}catch(e){}return {text}};
+sample.json=async function(prompt,opts){const t=await chamar(prompt,true,opts);try{return JSON.parse(t)}catch(e){const m=t.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw erro('invalid_json','Resposta inválida da IA.')}};
+const downloads={async save({filename,data}){
+  const blob=data instanceof Blob?data:new Blob([data],{type:'text/plain'});
+  const f=new File([blob],filename,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}};
+window.claude={use:n=>Promise.resolve(n==='sample'?sample:n==='downloads'?downloads:null)};
+})();
+</script>
+<!-- Motor de Studio IA: modo aba (só quando aberto dentro do app unificado) -->
+<script>
+(function(){
+const q=new URLSearchParams(location.search),a=q.get('aba');
+if(!a||window.parent===window)return;
+try{localStorage.setItem('ssia-aba',a)}catch(e){}
+document.documentElement.classList.add('embed');
+const css=document.createElement('style');
+css.textContent='.embed header.top,.embed .sair-studio{display:none!important}';
+document.head.appendChild(css);
+})();
+</script>
+</head>
+<body>
+<style>
+.sgate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:radial-gradient(700px 400px at 50% 15%,#ff5a1f33,transparent 70%),#0b0b0b;color:#f2f2f2;font:16px/1.5 Inter,system-ui,sans-serif}
+.sgate[hidden]{display:none}
+.sgate-box{width:min(420px,100%);background:#151515;border:1px solid #2a2a2a;border-radius:22px;padding:28px;display:grid;gap:12px;box-shadow:0 40px 100px -30px #000,0 0 60px -25px #ff5a1f88}
+.sgate-box h2{margin:0;font:700 34px/1 "Space Grotesk",Inter,sans-serif}.sgate-box h2 b{color:#ff5a1f}
+.sgate-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#0d0d0d;border:1px solid #2a2a2a}
+.sgate-tabs button{min-height:44px;border:0;border-radius:11px;background:transparent;color:#a8a8a8;font-weight:700;cursor:pointer}
+.sgate-tabs button[aria-pressed="true"]{background:#232323;color:#fff;box-shadow:inset 0 0 0 1px #ff5a1f66}
+.sgate-box label{font-size:14px;color:#a8a8a8;margin:0}
+.sgate-box input{width:100%;min-height:52px;padding:10px 14px;border:1px solid #333;border-radius:12px;background:#0d0d0d;color:#f2f2f2;font-size:16px}
+.sgate-box input:focus{outline:2px solid #ff5a1f;border-color:transparent}
+.sgate-go{min-height:54px;border:0;border-radius:14px;background:#ff5a1f;color:#111;font-weight:800;font-size:16px;cursor:pointer}
+.sgate-go:disabled{opacity:.6}
+.sgate-link{background:none;border:0;color:#ff8a5c;text-decoration:underline;cursor:pointer;font-weight:600;padding:4px 0}
+.sgate-err{margin:0;color:#ff8a7a;font-weight:600}.sgate-ok{margin:0;color:#8fd884;font-weight:600}
+.sgate-box [hidden]{display:none}
+.sair-studio{display:block;margin:0 auto 40px;padding:10px 18px;border-radius:12px;border:1px solid var(--line,#333);background:transparent;color:inherit;cursor:pointer;font-weight:600}
+</style>
+<div id="sgate" class="sgate" hidden>
+  <form id="sgForm" class="sgate-box" novalidate>
+    <h2>Studio <b>IA</b></h2>
+    <div class="sgate-tabs" id="sgTabs" role="group" aria-label="Acesso">
+      <button id="sgTabLogin" type="button" aria-pressed="true">Entrar</button>
+      <button id="sgTabFirst" type="button" aria-pressed="false">Primeiro acesso</button>
+    </div>
+    <p id="sgHelp" style="margin:0;color:#a8a8a8;font-size:14px">Entre com o e-mail da assinatura e a sua senha.</p>
+    <label for="sgEmail" id="sgEmailLabel">E-mail da assinatura</label>
+    <input id="sgEmail" type="email" autocomplete="email" inputmode="email">
+    <label for="sgPass" id="sgPassLabel">Senha</label>
+    <input id="sgPass" type="password" autocomplete="current-password" minlength="6">
+    <button id="sgBtn" class="sgate-go" type="submit">Entrar</button>
+    <button id="sgForgot" class="sgate-link" type="button">Esqueci minha senha</button>
+    <p id="sgErr" class="sgate-err" role="alert" hidden></p>
+    <p id="sgOk" class="sgate-ok" role="status" hidden></p>
+  </form>
+</div>
+<script>
+(function(){
+const A=window.studioAuth;const $=id=>document.getElementById(id);
+let mode='login',recTok=null;
+function err(t){$('sgOk').hidden=true;$('sgErr').textContent=t;$('sgErr').hidden=!t}
+function ok(t){$('sgErr').hidden=true;$('sgOk').textContent=t;$('sgOk').hidden=!t}
+function setMode(m){mode=m;err('');ok('');const first=m==='first',reset=m==='reset';
+  $('sgTabLogin').setAttribute('aria-pressed',m==='login');$('sgTabFirst').setAttribute('aria-pressed',first);
+  $('sgHelp').textContent=reset?'Crie a sua nova senha.':first?'Use o mesmo e-mail da assinatura e crie a sua senha (mínimo 6 caracteres).':'Entre com o e-mail da assinatura e a sua senha.';
+  $('sgPassLabel').textContent=first||reset?'Crie uma senha':'Senha';$('sgPass').autocomplete=first||reset?'new-password':'current-password';
+  $('sgBtn').textContent=reset?'Salvar nova senha':first?'Criar minha senha':'Entrar';
+  $('sgEmail').hidden=reset;$('sgEmailLabel').hidden=reset;$('sgForgot').hidden=m!=='login';$('sgTabs').hidden=reset}
+$('sgTabLogin').onclick=()=>setMode('login');$('sgTabFirst').onclick=()=>setMode('first');
+async function api(p,o={},t){const r=await fetch(A.SB+p,{...o,headers:{'Content-Type':'application/json',apikey:A.ANON,Authorization:'Bearer '+(t||A.ANON)}});let d=null;try{d=await r.json()}catch(e){}return{ok:r.ok,data:d}}
+async function ativo(t){const r=await api('/rest/v1/assinantes_studio?select=ativo',{},t);return r.ok&&Array.isArray(r.data)&&r.data.some(x=>x.ativo)}
+function friendly(d){const m=((d&&(d.error_description||d.msg||d.message))||'').toLowerCase();
+  if(m.includes('invalid login'))return 'E-mail ou senha incorretos.';
+  if(m.includes('already'))return 'Este e-mail já tem senha. Use a aba Entrar (é a mesma senha do RoteiroVox, se você tiver).';
+  if(m.includes('password'))return 'A senha precisa ter pelo menos 6 caracteres.';
+  return 'Não foi possível entrar agora. Tente de novo.'}
+$('sgForm').addEventListener('submit',async e=>{e.preventDefault();err('');
+  const email=$('sgEmail').value.trim().toLowerCase(),pass=$('sgPass').value;
+  if(mode!=='reset'&&!/^\S+@\S+\.\S+$/.test(email))return err('Digite o e-mail da assinatura.');
+  if(pass.length<6)return err('A senha precisa ter pelo menos 6 caracteres.');
+  $('sgBtn').disabled=true;
+  try{
+    if(mode==='reset'){const r=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pass})},recTok);
+      if(!r.ok)return err('Link expirado. Peça um novo em "Esqueci minha senha".');history.replaceState(null,'',location.pathname);setMode('login');return ok('Senha alterada. Agora entre com o seu e-mail e a nova senha.')}
+    const r=mode==='first'?await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password:pass})}):await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:pass})});
+    if(r.ok&&!r.data.access_token)return ok('Enviamos um link para o seu e-mail. Clique nele e depois entre aqui.');
+    if(!r.ok)return err(friendly(r.data));
+    A.save(r.data);
+    if(await ativo(r.data.access_token)){$('sgate').hidden=true;location.reload()}
+    else{try{localStorage.removeItem(A.KEY)}catch(_){}err('Não encontramos uma assinatura ativa com este e-mail. Use o mesmo e-mail da compra na Kiwify.')}
+  }catch(_){err('Sem conexão. Confira a internet e tente de novo.')}finally{$('sgBtn').disabled=false}
+});
+$('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(email))return err('Digite o seu e-mail acima e toque de novo em "Esqueci minha senha".');
+  await api('/auth/v1/recover',{method:'POST',body:JSON.stringify({email,redirect_to:location.origin+location.pathname})});
+  ok('Se esse e-mail tiver cadastro, enviamos um link para criar uma nova senha.')};
+(async()=>{const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('type')==='recovery'&&h.get('access_token')){recTok=h.get('access_token');setMode('reset');$('sgate').hidden=false;return}
+  const t=await A.token().catch(()=>null);
+  if(!(t&&await ativo(t).catch(()=>false))){$('sgate').hidden=false;setTimeout(()=>$('sgEmail').focus(),50)}})();
+})();
+</script>
+
+<header class="top"><div class="brand">Studio <b>IA</b></div><div class="tabs" role="group" aria-label="Ferramenta"><button data-tab="reels" aria-pressed="true">Reels</button><button data-tab="stories" aria-pressed="false">Stories</button></div><div class="tag">Protótipo</div></header>
+<div id="tabReels">
+<section class="hero">
+  <h1>Seu reel pronto em 3 minutos, sem falar com a câmera</h1>
+  <p>10 ganchos para o seu nicho, 10 estilos de edição animada e a legenda pronta. Suba 10 segundos de qualquer vídeo seu e baixe o reel.</p>
+  <nav class="nav"><a href="#p1">1 · Perfil</a><a href="#p2">2 · Gancho</a><a href="#p3">3 · Estilo</a><a href="#p4">4 · Vídeo</a><a href="#p5">5 · Legenda</a><a href="#p6">6 · Baixar</a></nav>
+</section>
+
+<main class="wrap">
+  <aside class="preview" aria-label="Prévia do reel">
+    <div class="phone"><canvas id="cv" width="1080" height="1920"></canvas></div>
+    <p class="pnote" id="pnote">Prévia em 9:16. A música você adiciona direto no Instagram.</p>
+  </aside>
+
+  <div class="steps">
+    <section class="step" id="p1">
+      <h2><span class="n">1</span>Seu perfil</h2>
+      <p class="sub">Preencha o @ e o nicho: os 10 ganchos aparecem sozinhos no passo 2.</p>
+      <label for="at">Seu @</label>
+      <input type="text" id="at" placeholder="@seuperfil" autocomplete="off">
+      <label for="nicho">Seu nicho</label>
+      <input type="text" id="nicho" placeholder="Ex.: IA para negócios, confeitaria caseira" autocomplete="off">
+      <label for="lang">Idioma</label>
+      <select id="lang">
+        <option>Português (Brasil)</option><option>Português (Portugal)</option><option>Espanhol</option><option>Inglês</option><option>Francês</option><option>Italiano</option>
+      </select>
+    </section>
+
+    <section class="step" id="p2">
+      <h2><span class="n">2</span>Escolha o seu gancho</h2>
+      <p class="sub">10 ganchos no método: número, promessa concreta e curiosidade. Toque em um para ver na prévia.</p>
+      <button class="btn" id="gen">Gerar 10 ganchos</button>
+      <p class="msg" id="genMsg"></p>
+      <div class="hooks" id="hooks"></div>
+      <div class="edit">
+        <label for="txt">Texto na tela</label>
+        <textarea id="txt" placeholder="Escreva seu gancho ou gere acima"></textarea>
+        <p class="msg">Use MAIÚSCULAS para destacar palavras e Enter para quebrar a linha.</p>
+        <div id="xItems"><label for="items">Itens da lista (um por linha)</label><textarea id="items" rows="5"></textarea></div>
+        <div id="xWord"><label for="word">Palavra-chave</label><input type="text" id="word" autocomplete="off"></div>
+        <div id="xCover"><label for="title">Título da capa</label><input type="text" id="title" autocomplete="off">
+          <label for="kick">Chamadas da capa (uma por linha, até 2)</label><textarea id="kick" rows="2"></textarea></div>
+        <div id="xBA"><label for="before">Antes</label><input type="text" id="before" autocomplete="off">
+          <label for="after">Depois</label><input type="text" id="after" autocomplete="off"></div>
+      </div>
+    </section>
+
+    <section class="step" id="p3">
+      <h2><span class="n">3</span>Estilo de edição</h2>
+      <p class="sub">10 estilos. Cada miniatura é uma demonstração: toque para usar no seu reel.</p>
+      <div class="fmts" id="fmts"></div>
+      <div class="edit" id="styleEdit">
+        <div id="xFont"><label>Fonte</label>
+        <div class="row" id="font">
+          <button class="chip f-classica" data-v="classica" aria-pressed="true">Clássica</button>
+          <button class="chip f-elegante" data-v="elegante" aria-pressed="false">Elegante</button>
+          <button class="chip f-moderna" data-v="moderna" aria-pressed="false">Moderna</button>
+          <button class="chip f-forte" data-v="forte" aria-pressed="false">Forte</button>
+        </div>
+        <label>Estilo do texto</label>
+        <div class="row" id="style">
+          <button class="chip" data-v="caixa" aria-pressed="true">Caixa</button>
+          <button class="chip" data-v="contorno" aria-pressed="false">Contorno</button>
+        </div>
+        
+        </div>
+        <label id="palL">Cor</label><div class="pal" id="pal"></div><p class="msg" id="palHint"></p>
+        <label for="size" class="rl"><span>Tamanho do texto</span><span id="sizeV">56</span></label>
+        <input type="range" id="size" min="30" max="90" value="56">
+        <label for="pos" class="rl"><span>Posição na tela (suba ou desça para não cobrir o rosto)</span><span id="posV">36%</span></label>
+        <input type="range" id="pos" min="8" max="85" value="36">
+      </div>
+    </section>
+
+    <section class="step" id="p4">
+      <h2><span class="n">4</span>Seu vídeo</h2>
+      <p class="sub">Um vídeo real e natural: você no dia a dia, trabalhando, uma paisagem. Escolha a duração abaixo: de 10 segundos até o vídeo inteiro. Também funciona com foto.</p>
+      <label class="file btn ghost" for="media" style="margin:0">Enviar vídeo ou foto<input type="file" id="media" accept="video/*,image/*"></label>
+      <div class="row" style="gap:16px;margin-top:12px"><div style="flex:1 1 180px"><label for="dur" style="margin-top:0">Duração do reel</label><select id="dur"><option value="10">10 segundos</option><option value="15">15 segundos</option><option value="30">30 segundos</option><option value="60">Vídeo inteiro (até 60 s)</option></select></div><div style="flex:1 1 180px"><label for="q" style="margin-top:0">Qualidade do arquivo</label><select id="q"><option value="3.5">Normal (para postar)</option><option value="1.8">Leve (para enviar no WhatsApp)</option></select></div></div>
+      <label class="sw" id="soundRow" hidden><input type="checkbox" id="sound" checked> Manter o som do vídeo</label>
+      <p class="msg" id="mediaMsg">Nenhum arquivo ainda. Enquanto isso, a prévia usa uma cena de demonstração.</p>
+    </section>
+
+    <section class="step" id="p5">
+      <h2><span class="n">5</span>Legenda</h2>
+      <p class="sub">Entrega o que o gancho promete, item por item, com exemplo prático, e termina chamando para seguir você.</p>
+      <button class="btn ghost" id="capBtn">Gerar legenda</button>
+      <textarea id="cap" rows="10" style="margin-top:12px" placeholder="A legenda aparece aqui. Você pode editar."></textarea>
+      <p class="msg" id="capConta" style="margin-top:6px">0 / 2.200 caracteres</p>
+      <div class="row" style="margin-top:10px"><button class="chip" id="copy">Copiar legenda</button></div>
+      <p class="msg" id="capMsg"></p>
+    </section>
+
+    <section class="step out" id="p6">
+      <h2><span class="n">6</span>Pronto para postar</h2>
+      <p class="sub">O motor grava o seu reel na duração escolhida, com o estilo e o som.</p>
+      <label class="sw"><input type="checkbox" id="mark" checked> Marca "feito com Motor de Studio IA" (versão grátis)</label>
+      <div class="row" style="margin-top:12px"><button class="btn" id="render">Gerar meu vídeo</button></div>
+      <div class="bar" id="bar" hidden><i></i></div>
+      <p class="msg" id="outMsg"></p>
+      <div id="outBox" hidden>
+        <video id="outV" controls playsinline></video>
+        <div class="row" style="margin-top:12px"><button class="btn" id="save">Salvar o vídeo</button><button class="chip" id="copy2">Copiar legenda</button></div>
+        <p class="msg">Se o botão de salvar não funcionar no seu celular, toque e segure o vídeo acima para salvar.</p>
+        <div class="remind"><b>Não dá pra postar agora?</b><p class="msg" style="margin:4px 0 10px">Coloque um lembrete na agenda: o celular avisa às 11h50 e às 17h50, a tempo de postar às 12h ou 18h.</p><button class="chip" id="ics">Me lembrar de postar</button></div>
+      </div>
+    </section>
+  </div>
+</main>
+<p class="foot">Protótipo do Motor de Studio IA. Ganchos e legendas gerados por IA: revise antes de postar.</p>
+</div>
+<div id="tabStories" hidden>
+<section class="hero">
+  <h1>Seus Stories prontos: o que filmar, falar e perguntar</h1>
+  <p>Diga o tema e o que você quer que o público faça. Você recebe a sequência pronta, com fala, texto na tela e adesivo. Depois, transforma uma resposta real em novos Stories.</p>
+  <nav class="nav"><a href="#q1">1 · Tema</a><a href="#q2">2 · Seus Stories</a><a href="#q3">3 · Postar</a><a href="#q4">4 · Continuar</a></nav>
+</section>
+<main class="wrap">
+  <aside class="preview" aria-label="Prévia do Story">
+    <div class="phone"><canvas id="scv" width="1080" height="1920"></canvas></div>
+    <p class="pnote" id="snote">Prévia do Story 1. O adesivo pontilhado é só um lembrete: coloque-o no Instagram.</p>
+  </aside>
+  <div class="steps">
+    <section class="step" id="q1">
+      <h2><span class="n">1</span>Sobre o que são seus Stories?</h2>
+      <p class="sub">Responda 3 perguntas rápidas. Ou <button class="lnk" id="sEx">veja um exemplo pronto</button>.</p>
+      <label for="sTema">Tema</label>
+      <input type="text" id="sTema" placeholder="Ex.: vendedora criada com IA para lojas" autocomplete="off">
+      <label>O que você quer que o público faça no final?</label>
+      <div class="row" id="sObj">
+        <button class="chip" data-v="ouvir" aria-pressed="true">Responder</button>
+        <button class="chip" data-v="ensinar" aria-pressed="false">Aprender algo</button>
+        <button class="chip" data-v="vender" aria-pressed="false">Me chamar para comprar</button>
+      </div>
+      <div id="sVenda" hidden><label for="sChamada">Como a pessoa te chama?</label><input type="text" id="sChamada" placeholder="Ex.: Me chama no WhatsApp com a palavra VÍDEO" autocomplete="off"></div>
+      <label>Você vai aparecer na câmera?</label>
+      <div class="row" id="sApar"><button class="chip" data-v="1" aria-pressed="true">Sim</button><button class="chip" data-v="0" aria-pressed="false">Não, só mãos, tela ou produto</button></div>
+      <details class="more"><summary>Mais opções</summary>
+        <label for="sMat">Tem algum material? (vídeo, foto, fala de um Reel)</label>
+        <textarea id="sMat" rows="2" placeholder="Ex.: trecho da influenciadora virtual na loja de pijamas"></textarea>
+        <label>Quantos Stories?</label>
+        <div class="row" id="sQtd"><button class="chip" data-v="3" aria-pressed="false">3</button><button class="chip" data-v="4" aria-pressed="true">4</button><button class="chip" data-v="5" aria-pressed="false">5</button></div>
+      </details>
+      <div class="row" style="margin-top:16px"><button class="btn" id="sGerar">Criar meus Stories</button></div>
+      <p class="msg" id="sMsg"></p>
+      <div id="sHist" hidden><label for="sAbrir">Abrir uma sequência salva</label><select id="sAbrir"></select></div>
+    </section>
+
+    <section class="step" id="q2">
+      <h2><span class="n">2</span>Seus Stories</h2>
+      <p class="sub">Toque em um Story para ver na prévia. Pode editar a fala e o texto à vontade: salva sozinho.</p>
+      <p class="msg" id="sVazio">Ainda não há Stories. Faça o passo 1 ou veja o exemplo.</p>
+      <div id="sLista" class="slist"></div>
+      <p class="msg" id="sSalvo"></p>
+    </section>
+
+    <section class="step" id="q3">
+      <h2><span class="n">3</span>Postar</h2>
+      <p class="sub">Um Story por vez. Copie a fala, baixe a arte e coloque o adesivo no Instagram.</p>
+      <div id="sPost"><p class="msg">Os Stories aparecem aqui depois do passo 1.</p></div>
+    </section>
+
+    <section class="step" id="q4">
+      <h2><span class="n">4</span>Recebeu respostas? Continue a conversa</h2>
+      <p class="sub">Cole uma resposta real que chegou. O app cria os próximos Stories começando por ela. O nome de quem respondeu não aparece.</p>
+      <label for="sResp">Resposta recebida</label>
+      <input type="text" id="sResp" placeholder="Ex.: brinco de argola" autocomplete="off">
+      <label>E agora, o que você quer?</label>
+      <div class="row" id="sObj2">
+        <button class="chip" data-v="ouvir" aria-pressed="false">Responder</button>
+        <button class="chip" data-v="ensinar" aria-pressed="false">Aprender algo</button>
+        <button class="chip" data-v="vender" aria-pressed="true">Me chamar para comprar</button>
+      </div>
+      <div id="sVenda2"><label for="sChamada2">Como a pessoa te chama?</label><input type="text" id="sChamada2" placeholder="Ex.: Me chama no WhatsApp com a palavra VÍDEO" autocomplete="off"></div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="sCont">Criar continuação</button></div>
+      <p class="msg" id="sMsg2"></p>
+    </section>
+  </div>
+</main>
+<p class="foot">Stories gerados por IA ou por modelos prontos: revise antes de postar. Nada de preço, depoimento ou resultado é inventado.</p>
+</div>
+
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const W=1080,H=1920,cv=$('cv'),ctx=cv.getContext('2d');
+const FONTS={classica:'500 {s}px Lora, serif',elegante:'italic 600 {s}px "Playfair Display", serif',moderna:'800 {s}px Montserrat, sans-serif',forte:'{s}px Anton, sans-serif'};
+const YEL='#F5D33B',CREAM='#F7F1E3',GOLD='#F2DE9E';
+const S={fmt:'legenda',font:'classica',style:'caixa',box:'#ffffff',txtc:'#ffffff',acc:'#F5D33B',dur:10,size:56,pos:36,hooks:[],media:null,mark:true,recording:false,blob:null,ext:'mp4'};
+const DEMO={gancho:'7 erros que TRAVAM o seu perfil (o 3º quase todo mundo comete)',palavra:'TRAVAM',itens:['Bio sem promessa clara','Gancho fraco no 1º segundo','Postar sem chamada para seguir','Mudar de assunto todo dia','Legenda sem conteúdo','Copiar trend sem adaptar','Desistir antes do 30º post'],titulo:'O perfil que ninguém segue',chamadas:['7 erros','o 3º é o pior'],antes:'Posta todo dia e ninguém segue',depois:'Gancho certo, seguidores novos'};
+
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ez={out:x=>1-Math.pow(1-clamp(x),3),expo:x=>{x=clamp(x);return x===1?1:1-Math.pow(2,-10*x)},back:x=>{x=clamp(x);const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},io:x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}};
+const prog=(t,a,d)=>clamp((t-a)/d);
+
+// conteúdo atual (campos da tela) ou demonstração
+function content(){const g=$('txt').value.trim();if(!g)return DEMO;
+  const lines=v=>v.split('\n').map(s=>s.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean);
+  const it=lines($('items').value);const w=$('word').value.trim()||(g.match(/\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{3,}\b/)||[g.split(/\s+/).sort((a,b)=>b.length-a.length)[0]])[0];
+  return {gancho:g,palavra:w.toUpperCase(),itens:it.length?it:DEMO.itens.slice(0,3),titulo:$('title').value.trim()||g,chamadas:lines($('kick').value).slice(0,2),antes:$('before').value.trim()||'Antes',depois:$('after').value.trim()||'Depois'}}
+
+function wrap(c,text,maxW){const out=[];for(const para of String(text).split('\n')){const words=para.split(/\s+/).filter(Boolean);let line='';for(const w of words){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line)}return out}
+function fit(c,text,tpl,maxW,maxLines,start,min=24){let s=start,l;for(;s>min;s-=4){c.font=tpl.replace('{s}',s);l=wrap(c,text,maxW);if(l.length<=maxLines&&l.every(x=>c.measureText(x).width<=maxW))break}return {s,l}}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function inkFor(hex){const n=parseInt(hex.slice(1),16),L=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255;return L>0.6?'#111111':'#ffffff'}
+
+// fundo de demonstração: sala com luz quente e uma pessoa
+function demoBg(c,t){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5a3a26');g.addColorStop(1,'#1f150f');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(255,200,130,.22)';c.fillRect(80,180,300,700);c.fillStyle='rgba(255,210,150,.12)';c.fillRect(110,210,110,640);
+  c.fillStyle='#2f4a2a';c.beginPath();c.ellipse(880,700,110,170,0,0,7);c.fill();c.fillStyle='#4a3020';c.fillRect(840,840,80,120);
+  const sw=Math.sin(t*1.6)*10;c.fillStyle='#16100c';c.beginPath();c.ellipse(540+sw,760,120,150,0,0,7);c.fill();
+  rr(c,330+sw,900,420,1100,180);c.fill();c.fillStyle='rgba(255,190,120,.18)';c.beginPath();c.ellipse(500+sw,720,40,90,-.3,0,7);c.fill()}
+
+function drawMedia(c,t,M,x=0,y=0,w=W,h=H,zoom=1){
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x,y);c.scale(w/W,h/H);
+  if(!M){demoBg(c,t)}else{const el=M.el,iw=M.type==='video'?el.videoWidth:el.naturalWidth,ih=M.type==='video'?el.videoHeight:el.naturalHeight;
+    c.fillStyle='#111';c.fillRect(0,0,W,H);if(iw){let sc=Math.max(W/iw,H/ih)*zoom;if(M.type==='image')sc*=1+0.05*Math.min(t,10)/10;const dw=iw*sc,dh=ih*sc;c.drawImage(el,(W-dw)/2,(H-dh)/2,dw,dh)}}
+  c.restore()}
+
+// bloco de texto no estilo do usuário (formatos 1 e 2)
+function block(c,lines,fs,lh,top,align,boxW){const pad=fs*0.35,h=lines.length*lh;const mw=boxW||Math.max(...lines.map(l=>c.measureText(l).width),0);
+  if(S.style==='caixa'){c.fillStyle=S.box;c.fillRect((W-mw)/2-pad,top-pad*0.6,mw+pad*2,h+pad*1.2);c.fillStyle=inkFor(S.box)}
+  const x0=align==='center'?W/2:(W-mw)/2;c.textAlign=align==='center'?'center':'left';c.textBaseline='top';
+  lines.forEach((l,i)=>{const y=top+i*lh+(lh-fs)/2;if(S.style==='contorno'){c.lineJoin='round';c.lineWidth=fs*0.16;c.strokeStyle='#000';c.strokeText(l,x0,y);c.fillStyle=S.txtc}c.fillText(l,x0,y)});
+  return h+pad*1.2}
+function shadowText(c,on){c.shadowColor=on?'rgba(0,0,0,.65)':'transparent';c.shadowBlur=on?14:0}
+
+const F={};
+F.legenda=(c,t,M,D)=>{drawMedia(c,t,M);const fs=Math.round(S.size*1.4);c.font=FONTS[S.font].replace('{s}',fs);const lines=wrap(c,D.gancho,W*0.8),lh=fs*1.18,bh=lines.length*lh,top=H*S.pos/100-bh/2;
+  c.globalAlpha=ez.out(prog(t,0,.4));const used=block(c,lines,fs,lh,top,'center');
+  c.font='500 '+Math.round(fs*0.62)+'px Lora, serif';c.textAlign='center';c.fillStyle='#fff';shadowText(c,1);c.fillText('legenda 👇',W/2,top+used+fs*0.25);shadowText(c,0);c.globalAlpha=1};
+F.lista=(c,t,M,D)=>{drawMedia(c,t,M);const fs=Math.round(S.size*1.4);c.font=FONTS[S.font].replace('{s}',fs);const lines=wrap(c,D.gancho,W*0.8),lh=fs*1.18,top=H*S.pos/100-lines.length*lh/2;
+  const used=block(c,lines,fs,lh,top,'center');const items=D.itens.map((s,i)=>(i+1)+'. '+s);const room=H*0.94-(top+used+fs*0.3);let ifs=Math.round(fs*0.5),il=[];
+  for(;ifs>18;ifs-=2){c.font=FONTS[S.font].replace('{s}',ifs);il=[];for(const it of items)il.push(...wrap(c,it,W*0.8));if(il.length*ifs*1.25+ifs<room)break}
+  block(c,il,ifs,ifs*1.25,top+used+fs*0.3,'left')};
+F.cover=(c,t,M,D)=>{drawMedia(c,t,M);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(0,0,W,H);c.strokeStyle='#111';c.lineWidth=3;c.strokeRect(40,40,W-80,H-80);
+  const at=handle().toUpperCase();c.fillStyle='#111';c.textAlign='center';c.textBaseline='top';c.font='700 34px Poppins, sans-serif';c.fillText(at,W/2,80);c.fillRect(120,132,W-240,3);
+  const a=ez.out(prog(t,.3,.7));const top=Math.max(170,H*S.pos/100-260);const {s,l}=fit(c,D.titulo,'{s}px "DM Serif Display", serif',W-180,4,Math.round(S.size*3.2));
+  c.globalAlpha=a;c.font=s+'px "DM Serif Display", serif';l.forEach((ln,i)=>c.fillText(ln,W/2,top+(1-a)*40+i*s*1.02));
+  const ky=top+l.length*s*1.02+30;c.font='700 40px Poppins, sans-serif';(D.chamadas.length?D.chamadas:[D.palavra]).forEach((k,i)=>{const p=ez.back(prog(t,1+i*.5,.5));if(!p)return;c.globalAlpha=clamp(p);const tw=c.measureText(k.toUpperCase()).width,y=i?H-260:ky;c.fillStyle=S.acc;c.fillRect(W/2-tw/2-16,y-6,tw+32,58);c.fillStyle='#111';c.fillText(k.toUpperCase(),W/2,y)});c.globalAlpha=1};
+F.headline=(c,t,M,D)=>{drawMedia(c,t,M);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,0,W,H);
+  c.textAlign='center';c.textBaseline='top';const h=fit(c,D.gancho,'700 {s}px Poppins, sans-serif',W-160,3,60);c.fillStyle='#fff';shadowText(c,1);h.l.forEach((ln,i)=>c.fillText(ln,W/2,110+i*h.s*1.15));shadowText(c,0);
+  let y=Math.max(150+h.l.length*h.s*1.15,H*S.pos/100-120);D.itens.slice(0,4).forEach((it,i)=>{const p=prog(t,.8+i*1.4,.55);if(!p)return;const sc=ez.back(p),rot=(i%2?1:-1)*0.035;
+    const f=fit(c,it,'{s}px "Instrument Serif", serif',760,2,66);const ch=f.l.length*f.s*1.05+56;c.save();c.translate(W/2,y+ch/2);c.rotate(rot);c.scale(sc,sc);c.globalAlpha=clamp(p*2);
+    c.fillStyle='rgba(0,0,0,.25)';rr(c,-410,-ch/2+10,820,ch,14);c.fill();c.fillStyle=CREAM;rr(c,-410,-ch/2,820,ch,14);c.fill();
+    c.font=f.s+'px "Instrument Serif", serif';f.l.forEach((ln,j)=>{const ly=-ch/2+28+j*f.s*1.05,tw=c.measureText(ln).width;if(j===0){c.fillStyle=S.acc;c.globalAlpha*=.75;c.fillRect(-tw/2-6,ly+f.s*.45,tw+12,f.s*.5);c.globalAlpha=clamp(p*2)}c.fillStyle='#1a1a1a';c.fillText(ln,0,ly)});c.restore();y+=ch+26});c.globalAlpha=1};
+F.scene=(c,t,M,D)=>{drawMedia(c,t,M);c.fillStyle='rgba(239,230,214,'+(t>7.5?0.9-0.35*ez.io(prog(t,7.5,.8)):0.9)+')';c.fillRect(0,0,W,H);
+  c.font='120px Anton, sans-serif';c.fillStyle='rgba(120,110,95,.22)';c.textBaseline='top';c.textAlign='left';const wd=D.palavra+'  ';for(let r=0;r<14;r++){const off=((t*40*(r%2?1:-1))%600)-600;let x=off;const ww=c.measureText(wd).width||300;while(x<W){c.fillText(wd,x,r*140);x+=ww}}
+  const p=ez.out(prog(t,.2,.6)),sc=1.3-0.3*p;const f=fit(c,D.palavra,'{s}px Anton, sans-serif',W-140,1,Math.round(S.size*6.5),60);const cy=H*S.pos/100;
+  c.save();c.translate(W/2,cy);c.scale(sc,sc);c.globalAlpha=p;c.textAlign='center';c.textBaseline='middle';c.font=f.s+'px Anton, sans-serif';c.lineJoin='round';c.lineWidth=f.s*.06;c.strokeStyle='#1a1a1a';c.strokeText(f.l[0],0,0);c.fillStyle=S.acc;c.fillText(f.l[0],0,0);c.restore();
+  c.globalAlpha=ez.out(prog(t,1,.6));const g=fit(c,D.gancho,'700 {s}px Poppins, sans-serif',W-200,3,48);c.fillStyle='#1a1a1a';c.textAlign='center';c.textBaseline='top';g.l.forEach((ln,i)=>c.fillText(ln,W/2,cy+f.s*.6+i*g.s*1.2));c.globalAlpha=1};
+F.blackout=(c,t,M,D)=>{drawMedia(c,t,M);c.fillStyle='rgba(0,0,0,'+(0.9*ez.io(prog(t,.8,.6)))+')';c.fillRect(0,0,W,H);
+  const p=ez.out(prog(t,1.3,.7));if(!p)return;const f=fit(c,D.gancho,'700 {s}px Poppins, sans-serif',W-160,6,Math.round(S.size*1.6));const lh=f.s*1.2,top=H*S.pos/100-f.l.length*lh/2+120;
+  c.globalAlpha=p;c.textAlign='center';c.textBaseline='top';c.shadowColor=S.acc;c.shadowBlur=36;c.fillStyle=S.acc;f.l.forEach((ln,i)=>c.fillText(ln,W/2-60*(1-p),top+i*lh));shadowText(c,0);c.globalAlpha=1};
+F.frame=(c,t,M,D)=>{c.fillStyle='#121212';c.fillRect(0,0,W,H);const k=ez.expo(prog(t,6.5,.45)),s=.62+.38*k;const w=W*s,h=H*s,x=(W-w)/2,y=(1-k)*(H*0.62-h/2);
+  c.save();rr(c,x,y,w,h,48*(1-k));c.clip();drawMedia(c,t,M,x,y,w,h);c.restore();
+  if(k<1){c.globalAlpha=(1-k)*ez.out(prog(t,.3,.5));const f=fit(c,D.gancho,'700 {s}px Poppins, sans-serif',W-140,4,64);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='top';f.l.forEach((ln,i)=>c.fillText(ln,W/2,110+i*f.s*1.15));
+    const wd=D.palavra;c.font='800 54px Montserrat, sans-serif';const tw=c.measureText(wd).width;const p=ez.back(prog(t,1.4,.5));if(p){c.globalAlpha=(1-k)*clamp(p);c.fillStyle=S.acc;rr(c,W/2-tw/2-24,y-90,tw+48,70,35);c.fill();c.fillStyle='#111';c.fillText(wd,W/2,y-82)}c.globalAlpha=1}
+  if(k>0){c.globalAlpha=k;F.legendaText(c,D)}c.globalAlpha=1};
+F.legendaText=(c,D)=>{const fs=Math.round(S.size*1.4);c.font=FONTS[S.font].replace('{s}',fs);const lines=wrap(c,D.gancho,W*0.8),lh=fs*1.18,top=H*S.pos/100-lines.length*lh/2;const used=block(c,lines,fs,lh,top,'center');
+  c.font='500 '+Math.round(fs*0.62)+'px Lora, serif';c.textAlign='center';c.fillStyle='#fff';shadowText(c,1);c.fillText('legenda 👇',W/2,top+used+fs*0.25);shadowText(c,0)};
+F.beforeafter=(c,t,M,D)=>{drawMedia(c,t,M);const after=t>=4;c.fillStyle='rgba(0,0,0,.25)';c.fillRect(0,0,W,H);const top=Math.max(140,H*S.pos/100-200);
+  const pill=(txt,col,y,p)=>{c.globalAlpha=clamp(p);c.font='800 46px Montserrat, sans-serif';const tw=c.measureText(txt).width;c.fillStyle=col;rr(c,W/2-tw/2-36,y,tw+72,78,39);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='top';c.fillText(txt,W/2,y+16);c.globalAlpha=1};
+  const card=(txt,y,p)=>{const f=fit(c,txt,'700 {s}px Poppins, sans-serif',800,3,58);const ch=f.l.length*f.s*1.2+48;c.globalAlpha=clamp(p);c.fillStyle='#fff';rr(c,100,y,W-200,ch,22);c.fill();c.fillStyle='#111';c.textAlign='center';c.textBaseline='top';f.l.forEach((ln,i)=>c.fillText(ln,W/2,y+24+i*f.s*1.2));c.globalAlpha=1;return ch};
+  if(!after){pill('ANTES','#E5484D',top,ez.back(prog(t,.4,.4)));card(D.antes,top+110,ez.out(prog(t,.9,.5)))}
+  else{pill('DEPOIS','#1E9E5A',top,ez.back(prog(t,4.2,.4)));const ch=card(D.depois,top+110,ez.out(prog(t,4.5,.5)));
+    D.itens.slice(0,3).forEach((it,i)=>{const p=ez.out(prog(t,5.2+i*.6,.5));if(!p)return;const f=fit(c,'✔ '+it,'600 {s}px Inter, sans-serif',760,1,42);const y=top+140+ch+i*104;c.globalAlpha=p;c.fillStyle=CREAM;rr(c,140+(1-p)*200,y,W-280,84,42);c.fill();c.fillStyle='#145c36';c.textAlign='center';c.fillText(f.l[0],W/2+(1-p)*200,y+(84-f.s)/2);c.globalAlpha=1})}
+  const fl=t>=3.85&&t<4.4?1-Math.abs(t-4)/0.4:0;if(fl>0){c.fillStyle='rgba(255,255,255,'+clamp(fl)+')';c.fillRect(0,0,W,H)}};
+F.paper=(c,t,M,D)=>{c.fillStyle='#C8A27A';c.fillRect(0,0,W,H);let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;c.fillStyle='rgba(90,60,30,.12)';for(let i=0;i<400;i++)c.fillRect(rnd()*W,rnd()*H,3,3);
+  c.save();c.translate(W/2,H*0.64);c.rotate(-0.04);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-372,-462,760,960);c.fillStyle='#fff';c.fillRect(-380,-480,760,960);drawMedia(c,t,M,-350,-450,700,840);c.restore();
+  const wd=D.palavra.slice(0,11),n=wd.length,sz=Math.min(150,Math.floor(900/Math.max(n,1)));const cols=['#F7F1E3',S.acc,'#111','#fff','#E94F37'],cy=Math.max(120,H*S.pos/100-260);
+  c.fillStyle='#fff';c.beginPath();c.moveTo(60,cy-30);for(let x=60;x<=W-60;x+=30)c.lineTo(x,cy-30+(rnd()*14-7));for(let x=W-60;x>=60;x-=30)c.lineTo(x,cy+sz+40+(rnd()*14-7));c.closePath();c.fill();
+  sd=11;[...wd].forEach((ch,i)=>{const p=ez.back(prog(t,.3+i*.12,.35)),r=(rnd()-.5)*.35,bg=cols[Math.floor(rnd()*5)],ff=rnd()>.5?'"DM Serif Display", serif':'Anton, sans-serif';if(!p)return;
+    const x=W/2-(n*sz*.82)/2+i*sz*.82+sz*.41;c.save();c.translate(x,cy+sz/2);c.rotate(r);c.scale(p,p);c.fillStyle=bg;c.fillRect(-sz*.4,-sz*.5,sz*.8,sz);c.fillStyle=bg==='#111'||bg==='#E94F37'?'#fff':'#111';c.font=Math.round(sz*.8)+'px '+ff;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,0,4);c.restore()});
+  const p=ez.back(prog(t,2,.5));if(p){c.save();c.translate(W*0.72,H*0.86);c.rotate(.06);c.scale(p,p);c.fillStyle='#FFE873';c.fillRect(-210,-170,420,340);const f=fit(c,D.gancho,'{s}px "Instrument Serif", serif',360,6,48);c.fillStyle='#222';c.textAlign='center';c.textBaseline='top';f.l.forEach((ln,i)=>c.fillText(ln,0,-150+i*f.s*1.08));c.restore()}};
+F.marker=(c,t,M,D)=>{drawMedia(c,t,M);c.fillStyle='rgba(0,0,0,.2)';c.fillRect(0,0,W,H);const f=fit(c,D.gancho,'700 {s}px Poppins, sans-serif',W-180,5,Math.round(S.size*1.4));const lh=f.s*1.25,top=H*S.pos/100-f.l.length*lh/2;
+  c.textAlign='center';c.textBaseline='top';c.fillStyle='#fff';shadowText(c,1);c.globalAlpha=ez.out(prog(t,0,.4));f.l.forEach((ln,i)=>c.fillText(ln,W/2,top+i*lh));shadowText(c,0);c.globalAlpha=1;
+  const key=D.palavra.toLowerCase();let li=f.l.findIndex(l=>l.toLowerCase().includes(key));let x0,w0,y0;
+  if(li<0){li=f.l.length-1;w0=c.measureText(f.l[li]).width;x0=W/2-w0/2}else{const ln=f.l[li],k=ln.toLowerCase().indexOf(key),lw=c.measureText(ln).width;x0=W/2-lw/2+c.measureText(ln.slice(0,k)).width;w0=c.measureText(ln.slice(k,k+key.length)).width}y0=top+li*lh+f.s*.55;
+  const p=ez.io(prog(t,.9,.8));if(p){c.strokeStyle=S.acc;c.lineWidth=12;c.lineCap='round';c.beginPath();const cx=x0+w0/2,rx=w0/2+40,ry=f.s*.85,N=60;for(let i=0;i<=N*p*1.08;i++){const a=-2.6+i/N*Math.PI*2.1,wob=1+Math.sin(i*.7)*.03;const px=cx+Math.cos(a)*rx*wob,py=y0+Math.sin(a)*ry*wob;i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+  const q=ez.out(prog(t,1.9,.5));if(q){c.strokeStyle=S.acc;c.lineWidth=10;c.beginPath();const ly=top+f.l.length*lh+16,lw=Math.min(W-240,700);c.moveTo(W/2-lw/2,ly);c.quadraticCurveTo(W/2,ly+18,W/2-lw/2+lw*q,ly+4);c.stroke()}};
+
+const FMTS=[['legenda','Gancho + legenda','Gancho na tela, conteúdo na legenda'],['lista','Lista na tela','Gancho e a lista inteira no vídeo'],['cover','Cover Story','Capa de revista com título gigante','Capa de Revista'],['headline','Headline Wall','Cartões de manchete entrando um a um','Mural de Manchetes'],['scene','Scene Text','Palavra-chave gigante em parede de texto','Palavra Gigante'],['blackout','Blackout','Tela escurece e a frase brilha em dourado','Apagão Dourado'],['frame','Frame Break','Vídeo em cartão que volta à tela cheia','Cartão Moldura'],['beforeafter','Before and After','Antes, flash e o depois com ✔','Antes e Depois'],['paper','Paper Cut','Recortes de papel e letras de jornal','Recorte de Jornal'],['marker','Air Marker','Marcador desenhado em volta da palavra','Marca-texto no Ar']];
+
+function render(c,t,M){const D=content();F[S.fmt](c,t,M,D);
+  if(S.mark){c.font='500 26px Inter, sans-serif';c.textAlign='center';c.textBaseline='bottom';c.fillStyle='rgba(255,255,255,.8)';shadowText(c,1);c.fillText('feito com Motor de Studio IA',W/2,H-36);shadowText(c,0)}}
+
+// vitrine de estilos com demonstração animada
+const thumbs=[];$('fmts').innerHTML=FMTS.map(([id,n,d,pt])=>`<button class="fm" data-v="${id}" aria-pressed="${id===S.fmt}"><canvas width="216" height="384"></canvas><b>${n}</b>${pt?`<i class="pt">${pt}</i>`:''}<small>${d}</small></button>`).join('');
+for(const b of $('fmts').children){const c=b.querySelector('canvas').getContext('2d');c.scale(216/W,384/H);thumbs.push({id:b.dataset.v,c,vis:true,el:b})}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const th=thumbs.find(x=>x.el===e.target);if(th)th.vis=e.isIntersecting}));thumbs.forEach(th=>io.observe(th.el));
+$('fmts').addEventListener('click',e=>{const b=e.target.closest('.fm');if(!b)return;S.fmt=b.dataset.v;for(const x of $('fmts').children)x.setAttribute('aria-pressed',x===b);fields();t0=performance.now()});
+let lastThumb=0;function drawThumbs(now){if(now-lastThumb<90)return;lastThumb=now;const t=(now/1000)%10;const save=S.fmt,saveMark=S.mark;S.mark=false;
+  for(const th of thumbs){if(!th.vis)continue;S.fmt=th.id;try{F[th.id](th.c,t,null,DEMO)}catch(e){}}S.fmt=save;S.mark=saveMark}
+
+function fields(){const f=S.fmt;$('xItems').hidden=!['lista','headline','beforeafter'].includes(f);$('xWord').hidden=!['scene','paper','marker','frame'].includes(f);$('xCover').hidden=f!=='cover';$('xBA').hidden=f!=='beforeafter';
+  $('xFont').hidden=!['legenda','lista','frame'].includes(f);if(window.drawPal)drawPal()}
+fields();
+
+function group(id,key,after){$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S[key]=b.dataset.v;for(const c of $(id).querySelectorAll('[data-v]'))c.setAttribute('aria-pressed',c===b);after&&after()})}
+group('font','font');group('style','style',()=>drawPal());window.drawPal=drawPal;
+const PAL=['#ffffff','#111111','#F5D33B','#F2DE9E','#FF7A1A','#E94F37','#D62F7B','#6D28D9','#2563EB','#1E9E5A'];
+function palKey(){return ['legenda','lista','frame'].includes(S.fmt)?(S.style==='caixa'?'box':'txtc'):'acc'}
+function drawPal(){const k=palKey(),cur=S[k].toLowerCase();$('palL').textContent=k==='box'?'Cor da caixa':k==='txtc'?'Cor do texto':'Cor de destaque';
+  $('palHint').textContent=k==='box'?'A letra fica preta ou branca sozinha, a que ler melhor.':k==='txtc'?'O contorno fica preto para ler bem em cima do vídeo.':'Muda a cor que chama atenção neste estilo.';
+  $('pal').innerHTML=PAL.map(c=>`<button class="sw8" style="background:${c}" data-c="${c}" aria-label="Cor ${c}" aria-pressed="${c.toLowerCase()===cur}"></button>`).join('')+`<label class="chip" style="display:inline-flex;align-items:center;gap:8px;margin:0">Outra cor <input type="color" id="pick" value="${cur.length===7?cur:'#ffffff'}" style="width:32px;height:32px;border:0;padding:0;background:none"></label>`}
+$('pal').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S[palKey()]=b.dataset.c;drawPal()});
+$('pal').addEventListener('input',e=>{if(e.target.id==='pick'){S[palKey()]=e.target.value;for(const x of $('pal').querySelectorAll('[data-c]'))x.setAttribute('aria-pressed','false')}});
+drawPal();
+$('size').oninput=e=>{S.size=+e.target.value;$('sizeV').textContent=S.size};$('pos').oninput=e=>{S.pos=+e.target.value;$('posV').textContent=S.pos+'%'};
+$('mark').onchange=e=>{S.mark=e.target.checked};
+$('dur').onchange=e=>{S.dur=+e.target.value;t0=performance.now()};
+
+// laço da prévia
+let t0=performance.now();function loop(now){if(!S.recording){let t;const M=S.media;if(M&&M.type==='video'){const v=M.el;if(v.ended||v.currentTime>=(v.duration||1)-0.05){v.currentTime=0}}t=(now-t0)/1000%S.dur;render(ctx,t,M)}drawThumbs(now);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// perfil lembrado
+try{const p=JSON.parse(localStorage.getItem('msia-perfil')||'{}');if(p.at)$('at').value=p.at;if(p.nicho)$('nicho').value=p.nicho;if(p.lang)$('lang').value=p.lang}catch(e){}
+const savePerfil=()=>{try{localStorage.setItem('msia-perfil',JSON.stringify({at:$('at').value,nicho:$('nicho').value,lang:$('lang').value}))}catch(e){}};
+
+// mídia
+$('media').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const old=S.media;if(old&&old.url)URL.revokeObjectURL(old.url);
+  if(old&&old.el&&old.el.remove)old.el.remove();
+  if(f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.playsInline=true;v.preload='auto';v.loop=true;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);v.src=url;v.load();
+    v.onloadeddata=()=>{S.media={type:'video',el:v,url};t0=performance.now();v.play().catch(()=>{});const d=Math.round(v.duration||0);$('soundRow').hidden=false;
+      const opt=d>=55?60:d>=28?30:d>=14?15:10;$('dur').value=String(opt);S.dur=opt;$('mediaMsg').textContent='Vídeo carregado ✓ ('+d+'s). Duração ajustada para '+(opt===60?'o vídeo inteiro (até 60 s)':opt+' segundos')+'.'};v.onerror=()=>{$('mediaMsg').textContent='Não consegui abrir esse vídeo. Tente outro arquivo (MP4 ou MOV).'}}
+  else{$('soundRow').hidden=true;const im=new Image();im.onload=()=>{S.media={type:'image',el:im,url};$('mediaMsg').textContent='Foto carregada ✓ Veja a prévia.'};im.src=url}};
+
+// IA
+const handle=()=>{let a=$('at').value.trim().replace(/\s+/g,'');if(!a)return '@seuperfil';return a.startsWith('@')?a:'@'+a};
+let sample=null;use('sample').then(s=>{sample=s;if(!s){$('genMsg').textContent='A IA não está disponível nesta visualização. Escreva seu gancho no campo abaixo.';$('gen').hidden=true;$('capBtn').hidden=true}else autoGen()});
+const errMsg=e=>e&&e.code==='rate_limited'?'Muitos pedidos seguidos. Espere um minuto e tente de novo.':e&&e.code==='not_granted'?'Sem permissão para usar a IA aqui. Escreva à mão.':'Não deu certo agora. Tente de novo.';
+let lastKey='';function autoGen(){const k=$('at').value.trim()+'|'+$('nicho').value.trim();if(sample&&$('at').value.trim()&&$('nicho').value.trim()&&k!==lastKey&&!S.hooks.length)gen()}
+['at','nicho','lang'].forEach(i=>$(i).addEventListener('change',()=>{savePerfil();autoGen()}));
+
+let busy=false;async function gen(){const nicho=$('nicho').value.trim();if(!nicho){$('genMsg').className='msg err';$('genMsg').textContent='Preencha o seu nicho no passo 1.';$('nicho').focus();return}if(!sample||busy)return;
+  busy=true;lastKey=$('at').value.trim()+'|'+nicho;const b=$('gen');b.disabled=true;$('genMsg').className='msg';$('genMsg').textContent='O motor está criando 10 ganchos para "'+nicho+'"…';
+  const prompt=`Você é roteirista de Reels que viralizam e trazem seguidores. Crie 10 ganchos diferentes para Reels no nicho "${nicho}". Idioma: ${$('lang').value}.
+Regras do gancho: até 14 palavras; começa com um número entre 5 e 12 seguido de uma promessa concreta e específica do nicho; 1 ou 2 palavras-chave em MAIÚSCULAS; desperta curiosidade, medo de errar ou desejo; alguns podem terminar com um parêntese curioso, ex.: "(o 2º quase todo mundo ignora)"; varie os ângulos (erros, sinais, hábitos, processos, cuidados, segredos); nada genérico, sem emoji.
+Exemplos do tom: "9 processos da empresa que a IA resolve em MINUTOS" · "6 sinais "invisíveis" de que a sua empresa está ficando para TRÁS (o 2º quase todo mundo ignora)" · "8 cuidados que são OBRIGAÇÃO com dados de CLIENTES na IA".
+Para cada gancho dê também a palavra-chave principal (1 palavra, a que está em maiúsculas).
+Responda somente com JSON: {"ganchos":[{"gancho":"...","palavra":"..."}]}`;
+  try{const r=await sample.json(prompt,{modelTier:'default'});const g=(r&&r.ganchos)||[];if(!g.length)throw{};S.hooks=g.slice(0,10).map(x=>({gancho:String(x.gancho||''),palavra:String(x.palavra||'')}));
+    $('hooks').innerHTML='';S.hooks.forEach((h,i)=>{const bt=document.createElement('button');bt.className='hook';bt.setAttribute('aria-pressed','false');bt.textContent=h.gancho;bt.onclick=()=>pick(i);$('hooks').appendChild(bt)});
+    $('genMsg').textContent='Toque em um gancho para ver na prévia.';b.textContent='Gerar outros 10'}
+  catch(e){$('genMsg').className='msg err';$('genMsg').textContent=errMsg(e)}b.disabled=false;busy=false}
+$('gen').onclick=()=>{S.hooks=[];gen()};
+
+let detCtl=0;async function pick(i){const h=S.hooks[i];[...$('hooks').children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i));
+  $('txt').value=h.gancho;$('word').value=h.palavra;$('items').value='';$('title').value='';$('kick').value='';$('before').value='';$('after').value='';$('cap').value='';
+  if(!sample)return;const my=++detCtl;$('genMsg').textContent='Preparando o conteúdo do gancho para todos os estilos…';
+  const prompt=`Gancho de um Reel no nicho "${$('nicho').value.trim()}": "${h.gancho}". Idioma: ${$('lang').value}.
+Gere o conteúdo para os estilos de edição. Responda somente com JSON:
+{"itens":["..."],"titulo":"...","chamadas":["...","..."],"antes":"...","depois":"..."}
+- itens: exatamente o número de itens que o gancho promete, cada um com até 8 palavras, prático e específico.
+- titulo: título de capa de revista com até 6 palavras, forte.
+- chamadas: 2 chamadas curtas de capa (até 3 palavras cada).
+- antes: a situação ruim de quem não aplica, até 8 palavras.
+- depois: o resultado de quem aplica, até 8 palavras, sem prometer números.`;
+  try{const r=await sample.json(prompt,{modelTier:'quick'});if(my!==detCtl)return;$('items').value=(r.itens||[]).join('\n');$('title').value=r.titulo||'';$('kick').value=(r.chamadas||[]).join('\n');$('before').value=r.antes||'';$('after').value=r.depois||'';$('genMsg').textContent='Pronto. Escolha o estilo no passo 3.'}
+  catch(e){if(my===detCtl)$('genMsg').textContent='Gancho escolhido. Os campos extras você pode preencher à mão.'}}
+
+let capCtl=null;$('capBtn').onclick=async()=>{const nicho=$('nicho').value.trim();const hook=$('txt').value.trim();if(!nicho||!hook){$('capMsg').textContent='Preencha o nicho e escolha um gancho primeiro.';return}if(!sample)return;
+  if(capCtl)capCtl.abort();capCtl=new AbortController();const b=$('capBtn');b.disabled=true;$('capMsg').textContent='Escrevendo a legenda…';const at=handle();const items=$('items').value.trim();
+  const prompt=`Escreva a legenda de um Reel do Instagram. Idioma: ${$('lang').value}. Nicho: ${nicho}. Perfil: ${at}.
+Gancho escrito no vídeo: "${hook}"
+${items?'Itens que o gancho promete:\n'+items:'Crie os itens que o gancho promete (o número que ele cita).'}
+
+Siga EXATAMENTE esta estrutura:
+1) Abertura de 1 ou 2 frases: nomeia a dor ou o desejo e anuncia a lista, terminando com 👇
+2) Linha em branco. Cada item numerado: "N. Título curto e direto." (pode ter 1 palavra em MAIÚSCULAS). Na linha seguinte, começando com "→ " (seta e espaço, NUNCA espaços no início da linha), 2 frases curtas e práticas: COMO fazer (com um exemplo concreto) e o RESULTADO. Linha em branco entre os itens.
+3) Fecho: "Siga ${at} para mais conteúdos de como [benefício concreto do nicho] e [resultado que a pessoa quer]." (termina com ponto final).
+Regras obrigatórias:
+- A legenda INTEIRA deve ter no máximo 1.900 caracteres (o Instagram corta em 2.200). Se o gancho prometer muitos itens, seja ainda mais curta em cada um.
+- A abertura deve chamar os itens pelo que eles realmente são: se os itens são ações, chame de "passos", "dicas" ou "atitudes", nunca de "sinais"; se forem sinais, escreva sinais de verdade.
+- Cada título de item começa com uma palavra diferente (não repita "Negocie", "Pare" etc.).
+Sem hashtags. Sem promessas de números falsos. Tom próximo e direto. Quando o item envolver área sensível (jurídica, saúde, finanças), inclua um limite honesto, como "não substitui o advogado".
+
+Exemplo de legenda aprovada (outro nicho, só para o estilo):
+Pare de gastar horas no que a IA faz em minutos. Estes 9 processos são os primeiros que eu automatizaria 👇
+
+1. Resuma reuniões em UM minuto.
+→ Cole a transcrição no ChatGPT e peça decisões, responsáveis e prazos. Ninguém mais precisa reler 40 minutos de conversa.
+
+9. Revise contratos antes de assinar.
+→ Peça para listar cláusulas de multa, prazos e renovação automática. Não substitui o advogado, mas você chega na conversa sabendo o que perguntar.
+
+Siga @kellenaquino.oficial para mais conteúdos de como automatizar tarefas chatas da sua empresa com IA e ganhar horas livres toda semana.
+
+Responda somente com o texto da legenda.`;
+  try{const r=await sample(prompt,{signal:capCtl.signal,modelTier:'default',cache:false,onText:({text})=>{$('cap').value=text;contaCap()}});$('cap').value=limpaCap(r.text);contaCap();$('capMsg').textContent=$('cap').value.length>2200?'A legenda passou do limite do Instagram: encurte antes de postar.':'Legenda pronta. Revise e edite se quiser.'}
+  catch(e){if(e&&e.name==='AbortError')return;$('capMsg').textContent=errMsg(e);if(e&&e.text)$('cap').value=e.text}b.disabled=false};
+
+function limpaCap(t){return String(t).replace(/\r/g,'').replace(/\*\*/g,'').split('\n').map(l=>/^[ \t\u00a0]+\S/.test(l)&&!/^[ \t\u00a0]*\d+\./.test(l)?'→ '+l.trim().replace(/^→\s*/,''):l.replace(/^[ \t\u00a0]+/,'').replace(/[ \t]+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+function contaCap(){const n=$('cap').value.length;const e=$('capConta');e.textContent=n.toLocaleString('pt-BR')+' / 2.200 caracteres'+(n>2200?' · passou do limite do Instagram, encurte antes de postar':'');e.className='msg'+(n>2200?' err':'')}
+$('cap').addEventListener('input',contaCap);
+async function copyCap(m){const t=limpaCap($('cap').value);if(!t){m.textContent='Ainda não há legenda.';return}if(t!==$('cap').value){$('cap').value=t;contaCap()}
+  if(t.length>2200){m.textContent='A legenda tem '+t.length+' caracteres e o Instagram aceita 2.200. Encurte antes de copiar.';return}
+  let ok=false;try{ok=await Promise.race([navigator.clipboard.writeText(t).then(()=>true),new Promise(r=>setTimeout(()=>r(false),900))])}catch(e){}
+  if(!ok){try{const ta=$('cap');ta.focus();ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand('copy')}catch(e){}}
+  window.__capCopiada=t;m.textContent=ok?'Legenda copiada ✓ Agora é só colar no Instagram.':'Selecionei a legenda: toque em Copiar no menu do teclado.'}
+$('copy').onclick=()=>copyCap($('capMsg'));$('copy2').onclick=()=>copyCap($('outMsg'));
+
+// gravação
+let actx=null;function pickMime(audio){for(const m of(audio?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']:['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'])){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}return ''}
+$('render').onclick=async()=>{
+  if(!S.media){$('outMsg').textContent='Envie um vídeo ou foto no passo 4.';return}
+  if(!$('txt').value.trim()){$('outMsg').textContent='Escolha ou escreva um gancho no passo 2.';return}
+  const mime=pickMime(false);if(!mime||!cv.captureStream){$('outMsg').textContent='Este navegador não grava vídeo. Abra no Chrome ou no Safari atualizado.';return}
+  const b=$('render');b.disabled=true;$('bar').hidden=false;const bar=$('bar').firstElementChild;$('outMsg').textContent='Gravando seu reel… deixe esta tela aberta.';
+  S.recording=true;const dur=S.dur;const v=S.media.type==='video'?S.media.el:null;const withSound=!!(v&&$('sound').checked);
+  let aSrc=null;
+  if(v){ // tudo dentro do toque, antes de qualquer espera (exigência do iPhone)
+    if(withSound){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();if(!v._src)v._src=actx.createMediaElementSource(v);aSrc=actx.createMediaStreamDestination();v._src.connect(aSrc);v.muted=false}catch(e){aSrc=null}}
+    v.loop=true;try{v.currentTime=0}catch(e){}v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+  const stream=cv.captureStream(30);if(aSrc){const tr=aSrc.stream.getAudioTracks()[0];if(tr)stream.addTrack(tr)}
+  const mime2=pickMime(!!aSrc)||mime;S.ext=mime2.includes('mp4')?'mp4':'webm';
+  let rec;try{rec=new MediaRecorder(stream,{mimeType:mime2,videoBitsPerSecond:Math.round(+$('q').value*1e6),audioBitsPerSecond:128000})}catch(e){rec=new MediaRecorder(stream)}
+  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const done=new Promise(r=>rec.onstop=r);
+  if(v){const t1=performance.now();await new Promise(r=>{(function w(){if(v.currentTime>0.02||performance.now()-t1>1500)r();else requestAnimationFrame(w)})()})}
+  rec.start(250);const st=performance.now();
+  await new Promise(res=>{function step(){const t=(performance.now()-st)/1000;render(ctx,Math.min(t,dur),S.media);bar.style.width=Math.min(100,t/dur*100)+'%';$('outMsg').textContent='Gravando seu reel… '+Math.max(0,Math.ceil(dur-t))+' s. Deixe esta tela aberta.';if(t>=dur){res();return}requestAnimationFrame(step)}step()});
+  rec.stop();await done;S.recording=false;if(v){v.muted=true;if(aSrc){try{v._src.disconnect()}catch(e){}}}t0=performance.now();
+  S.blob=new Blob(chunks,{type:(rec.mimeType||mime2).split(';')[0]});const ov=$('outV');if(ov.src)URL.revokeObjectURL(ov.src);ov.src=URL.createObjectURL(S.blob);
+  $('outBox').hidden=false;$('bar').hidden=true;bar.style.width='0';b.disabled=false;b.textContent='Gerar de novo';$('outMsg').textContent='✓ Vídeo pronto ('+(S.blob.size/1048576).toFixed(1)+' MB). Agora é salvar, postar e colar a legenda.'};
+
+let dl=null;use('downloads').then(d=>{dl=d;if(!d)$('ics').parentElement.hidden=true});
+const dlErr=e=>e&&e.code==='declined'?'Download cancelado.':e&&e.code==='host_unavailable'?'Este app não salva arquivos. Abra no navegador.':'Não consegui salvar agora.';
+$('save').onclick=async()=>{if(!S.blob)return;if(!dl){$('outMsg').textContent='Toque e segure o vídeo para salvar.';return}
+  try{await dl.save({filename:'meu-reel.'+S.ext,data:S.blob});$('outMsg').textContent='Vídeo salvo ✓ Poste nos Reels, cole a legenda e escolha uma música em alta.'}catch(e){$('outMsg').textContent=dlErr(e)+' Toque e segure o vídeo para salvar.'}};
+$('ics').onclick=async()=>{if(!dl)return;const d=new Date(),p=n=>String(n).padStart(2,'0');const day=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+  const ev=(h,m,uid)=>['BEGIN:VEVENT','UID:'+uid+'-'+day+'@motorstudioia','DTSTAMP:'+day+'T000000','DTSTART:'+day+'T'+p(h)+p(m)+'00','DURATION:PT10M','SUMMARY:Postar o reel (Motor de Studio IA)','DESCRIPTION:Hora de postar: abra o Instagram\\, poste o reel e cole a legenda.','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Postar o reel','END:VALARM','END:VEVENT'].join('\r\n');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Motor de Studio IA//PT','CALSCALE:GREGORIAN',ev(11,50,'a'),ev(17,50,'b'),'END:VCALENDAR'].join('\r\n');
+  try{await dl.save({filename:'lembrete-postar.ics',data:ics});$('outMsg').textContent='Lembrete salvo ✓ Abra o arquivo e toque em Adicionar tudo.'}catch(e){$('outMsg').textContent=dlErr(e)}};
+}
+</script>
+<script>
+{
+/* ===== Stories (bloco isolado) ===== */
+const $=id=>document.getElementById(id);
+const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const hora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const TIPOS={nenhum:'Sem adesivo',enquete:'Enquete',caixinha:'Caixinha de perguntas',quiz:'Quiz',link:'Link'};
+const PAL=['#111111','#ffffff','#F5D33B','#F2DE9E','#FF7A1A','#E94F37','#D62F7B','#6D28D9','#2563EB','#1E9E5A'];
+const SFONTS={padrao:['Padrão','700 {s}px "Space Grotesk",Inter,sans-serif',''],classica:['Clássica','500 {s}px Lora, serif','f-classica'],elegante:['Elegante','italic 600 {s}px "Playfair Display", serif','f-elegante'],moderna:['Moderna','800 {s}px Montserrat, sans-serif','f-moderna'],forte:['Forte','{s}px Anton, sans-serif','f-forte']};
+const ESTILO0={fonte:'padrao',tipo:'simples',txt:'',caixa:'#ffffff',tam:96,pos:38};
+const est=s=>Object.assign({},ESTILO0,s.estilo||{});
+const inkFor=hex=>{const n=parseInt(hex.slice(1),16),L=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255;return L>0.6?'#111111':'#ffffff'};
+
+/* ----- dados (salvos neste navegador) ----- */
+const K='ssia-v1';
+let DB={seqs:[],atual:null};
+try{const d=JSON.parse(localStorage.getItem(K)||'null');if(d&&Array.isArray(d.seqs))DB=d}catch(e){}
+const gravar=()=>{try{localStorage.setItem(K,JSON.stringify(DB));return true}catch(e){return false}};
+const atual=()=>DB.seqs.find(s=>s.id===DB.atual)||null;
+let si=0;            // story selecionado
+const midias={};     // foto ou vídeo de cada Story (só nesta sessão): id -> {tipo,el,url,dur}
+let gravando=false;
+const vidBox=document.createElement('div');vidBox.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none';document.body.appendChild(vidBox);
+function carregarMidia(file,id,done){if(!file)return;const url=URL.createObjectURL(file);const old=midias[id];if(old){URL.revokeObjectURL(old.url);if(old.tipo==='video')old.el.remove()}
+  if(file.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(file.name)){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.playsInline=true;v.preload='auto';v.loop=true;vidBox.appendChild(v);v.src=url;v.load();
+    v.onloadeddata=()=>{midias[id]={tipo:'video',el:v,url,dur:Math.round(v.duration||0)};v.play().catch(()=>{});done(true)};v.onerror=()=>{delete midias[id];done(false)}}
+  else{const im=new Image();im.onload=()=>{midias[id]={tipo:'foto',el:im,url};done(true)};im.onerror=()=>done(false);im.src=url}}
+function tirarMidia(id){const m=midias[id];if(!m)return;URL.revokeObjectURL(m.url);if(m.tipo==='video')m.el.remove();delete midias[id]}
+const midiaTxt=id=>{const m=midias[id];return!m?'':m.tipo==='video'?`🎬 Vídeo (${m.dur}s)`:'🖼️ Foto'};
+let salvarT=null;
+function salvarJa(){if(gravar())$('sSalvo').textContent='Salvo ✓ '+hora()}
+function agenda(){$('sSalvo').textContent='Salvando…';clearTimeout(salvarT);salvarT=setTimeout(salvarJa,300)}
+
+/* ----- escolhas do passo 1 ----- */
+const F={obj:'ouvir',apar:true,qtd:4,obj2:'vender'};
+function grupo(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cb(b.dataset.v)})}
+const marca=(id,v)=>[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)?'true':'false'));
+grupo('sObj',v=>{F.obj=v;$('sVenda').hidden=v!=='vender'});
+grupo('sApar',v=>F.apar=v==='1');
+grupo('sQtd',v=>F.qtd=+v);
+grupo('sObj2',v=>{F.obj2=v;$('sVenda2').hidden=v!=='vender'});
+
+/* ----- modelos prontos (funcionam sem IA) ----- */
+const PASSOS={ouvir:['Situação conhecida','Escolha simples','Pergunta específica','Combinar retorno'],ensinar:['Dúvida concreta','Detalhe visual','Demonstração','Pergunta de aplicação'],vender:['Situação do cliente','Demonstração','Oferta','Convite']};
+function visualPara(b,i){const m=(b.material||'').trim();if(!b.aparecer){const a=['Mãos mostrando o produto','Gravação de tela com narração','Close no produto, sem rosto','Texto na tela com narração'];return a[i%4]+(m&&i===0?': '+m:'')+'.'}return i===0&&m?'Mostrar '+m+'.':['Você falando para a câmera.','Mostrar o detalhe de perto.','Você na câmera, plano mais fechado.','Você encerra olhando para a câmera.'][i%4]}
+function story(funcao,visual,fala,texto,ad){return{id:uid(),funcao,visual,fala,texto,adesivo:Object.assign({tipo:'nenhum',pergunta:'',opcoes:[]},ad||{})}}
+function passo(p,b,i){
+  const t=(b.tema||'esse assunto').trim(),ch=(b.chamada||'').trim(),V=visualPara(b,i);
+  const M={
+   'Situação conhecida':[`Quem vive ${t} sabe: tem dia que dá tudo certo e tem dia que não. Você se reconhece nisso?`,`${t}: você também?`],
+   'Escolha simples':['Me ajuda a escolher o próximo passo: qual dessas você prefere?','Qual você prefere?',{tipo:'enquete',pergunta:'Qual você prefere?',opcoes:['Opção A','Opção B']}],
+   'Pergunta específica':[`Agora me conta: qual é a sua maior dificuldade com ${t}?`,`Sua maior dificuldade com ${t}?`,{tipo:'caixinha',pergunta:'Minha dificuldade é…'}],
+   'Combinar retorno':['Amanhã eu escolho uma resposta daqui e mostro como fica.','Amanhã eu trago a resposta escolhida.'],
+   'Dúvida concreta':[`Muita gente me pergunta sobre ${t}. Vou te mostrar em poucos Stories.`,`Dúvida comum: ${t}`],
+   'Detalhe visual':['Repara nesse detalhe aqui. É ele que faz a diferença.','Repara nesse detalhe'],
+   'Demonstração':['Olha como fica na prática, passo a passo.','Na prática'],
+   'Pergunta de aplicação':['E aí, onde você usaria isso hoje? Me manda aqui.','Onde você usaria isso?',{tipo:'caixinha',pergunta:'Eu usaria em…'}],
+   'Situação do cliente':[`Se você já passou por ${t}, esse Story é pra você.`,'Já passou por isso?'],
+   'Oferta':['É exatamente isso que eu posso fazer por você.','Posso fazer isso por você'],
+   'Convite':[ch||'Quer isso pra você? Me chama aqui.',ch||'Me chama!']
+  }[p];
+  return story(p,V,M[0],M[1],M[2]);
+}
+function passosPara(obj,n){let p=PASSOS[obj].slice();if(n===3)p.splice(1,1);if(n===5)p.splice(p.length-1,0,'Demonstração'===p[p.length-2]?'Detalhe visual':'Demonstração');return p.slice(0,n)}
+function modeloSequencia(b){
+  if(b.origem){
+    const r=b.origem.resposta;
+    const ps=passosPara(b.objetivo,b.qtd-1);
+    const cards=[story('Retorno prometido',`Abrir com "${r}" já acontecendo, em close, antes de qualquer fala.`,`Vocês pediram ${r}. Olha como ficou.`,`Vocês pediram: ${r}`)];
+    ps.forEach((p,i)=>cards.push(passo(p,b,i+1)));
+    return cards;
+  }
+  return passosPara(b.objetivo,b.qtd).map((p,i)=>passo(p,b,i));
+}
+function exemplo(){
+  return{id:uid(),criado:new Date().toISOString(),tema:'Vendedora criada com IA para lojas',objetivo:'ouvir',aparecer:true,qtd:4,material:'Trecho da influenciadora virtual na loja de pijamas',chamada:'Quer uma cena assim para a sua loja? Me chama no WhatsApp com a palavra VÍDEO',cor:'#111111',origem:null,modo:'exemplo',cards:[
+   story('Situação conhecida','Mostrar a influenciadora com o pijama (trecho do vídeo da loja).','Essa vendedora foi criada com IA. Em qual loja você colocaria ela pra trabalhar amanhã?','Em qual loja ela trabalharia amanhã?'),
+   story('Escolha simples','Mostrar duas ideias lado a lado: ela com um vestido e ela com um brinco.','Você prefere ver ela mostrando um vestido ou experimentando um brinco?','Vestido ou brinco?',{tipo:'enquete',pergunta:'O que ela mostra primeiro?',opcoes:['Vestido','Brinco']}),
+   story('Pergunta específica','Você fala para a câmera.','Se a loja fosse sua, qual produto você colocaria na mão dela?','Qual produto você colocaria na mão dela?',{tipo:'caixinha',pergunta:'Meu produto é…'}),
+   story('Combinar retorno','Você encerra falando para a câmera.','Amanhã eu escolho uma sugestão daqui e mostro como ficou.','Amanhã eu trago a cena escolhida.')
+  ]};
+}
+
+/* ----- IA (opcional) ----- */
+let sample=null;use('sample').then(s=>{sample=s});
+const REGRAS='Regras: uma ideia por Story. Português do Brasil falado, frases curtas. Se a pessoa não vai aparecer, use mãos, produto, gravação de tela ou narração. NUNCA invente depoimentos, preços, versículos, números ou resultados; se faltar um dado, escreva [preencher: ...]. Para vender, use só a chamada informada.';
+const LOGICA='Lógica: responder = situação conhecida → escolha simples → pergunta específica → combinar retorno. aprender = dúvida concreta → detalhe visual → demonstração → pergunta de aplicação. comprar = situação do cliente → demonstração → oferta → convite com destino claro.';
+function norm(c){if(!c||typeof c!=='object')return null;const s=(v,m)=>String(v??'').trim().slice(0,m);const a=c.adesivo&&typeof c.adesivo==='object'?c.adesivo:{};let tipo=s(a.tipo,20).toLowerCase();if(!TIPOS[tipo])tipo='nenhum';const ops=Array.isArray(a.opcoes)?a.opcoes.map(o=>s(o,40)).filter(Boolean).slice(0,4):[];const o=story(s(c.funcao,60),s(c.visual,300),s(c.fala,500),s(c.texto,140),{tipo,pergunta:s(a.pergunta,120),opcoes:ops});return o.fala||o.texto?o:null}
+const FORMATO='{"funcao":"","visual":"o que filmar","fala":"o que falar","texto":"texto curto na tela","adesivo":{"tipo":"nenhum|enquete|caixinha|quiz|link","pergunta":"","opcoes":[]}}';
+function ctx(b){let t=`Tema: ${b.tema}. Objetivo do final: ${{ouvir:'responder',ensinar:'aprender algo',vender:'chamar para comprar'}[b.objetivo]}. Vai aparecer na câmera: ${b.aparecer?'sim':'não'}. Material: ${b.material||'nenhum'}. Quantidade: ${b.qtd} Stories.`;if(b.objetivo==='vender')t+=` Chamada aprovada para o último Story: "${b.chamada||'(não informada)'}".`;if(b.origem)t+=` CONTINUAÇÃO: na sequência anterior o público respondeu (anônimo): "${b.origem.resposta}". Stories anteriores: ${b.origem.resumo}. O primeiro Story entrega o retorno prometido, abrindo com a cena pedida já acontecendo.`;return t}
+async function iaSequencia(b){const r=await sample.json(`Você cria sequências de Instagram Stories.\n${ctx(b)}\n${LOGICA}\n${REGRAS}\nResponda só com JSON: {"stories":[${FORMATO}]} com exatamente ${b.qtd} itens.`,{cache:false});const c=(r&&Array.isArray(r.stories)?r.stories:[]).map(norm).filter(Boolean);if(c.length<3)throw{code:'invalid_json'};return c.slice(0,6)}
+async function iaRefazer(s,i){const lista=s.cards.map((c,k)=>`${k+1}. ${c.fala}`).join('\n');const r=await sample.json(`Você cria sequências de Instagram Stories.\n${ctx(s)}\nSequência atual:\n${lista}\n${REGRAS}\nReescreva APENAS o Story ${i+1} com uma alternativa diferente, mesma função. Responda só com JSON: ${FORMATO}`,{cache:false,modelTier:'quick'});const c=norm(r);if(!c)throw{code:'invalid_json'};return c}
+function refazerModelo(s,i){const c=s.cards[i];const alt=[`Vou ser direta: ${c.texto||c.fala}`,`Pensa comigo: ${c.fala.charAt(0).toLowerCase()+c.fala.slice(1)}`,`Rapidinho: ${c.fala}`];refazerModelo.n=((refazerModelo.n||0)+1)%3;const n=clone(c);n.id=uid();n.fala=alt[refazerModelo.n];n.visual=s.aparecer?(/câmera/.test(c.visual)?'Mostrar o detalhe de perto, sem falar para a câmera.':'Você falando para a câmera, plano fechado.'):'Close nas mãos ou no produto, com narração.';return n}
+const erroTxt=e=>e&&e.code==='rate_limited'?'Muitos pedidos seguidos.':e&&e.code==='not_granted'?'A IA não foi autorizada.':'A IA não respondeu.';
+
+/* ----- gerar ----- */
+async function criar(b,btn,msg){
+  btn.disabled=true;const txt=btn.textContent;btn.textContent='Criando…';msg.className='msg';msg.textContent='';
+  let cards,modo='modelo';
+  if(sample){try{cards=await iaSequencia(b);modo='ia'}catch(e){msg.textContent=erroTxt(e)+' Usei os modelos prontos: edite à vontade.'}}
+  if(!cards)cards=modeloSequencia(b);
+  const s=Object.assign({id:uid(),criado:new Date().toISOString(),cor:'#111111',modo},b,{cards});
+  DB.seqs.unshift(s);DB.seqs=DB.seqs.slice(0,30);DB.atual=s.id;si=0;salvarJa();
+  btn.disabled=false;btn.textContent=txt;
+  if(!msg.textContent)msg.textContent=modo==='ia'?'Pronto: criado com IA.':'Pronto: criado com os modelos (sem IA).';
+  tudo();$('q2').scrollIntoView({behavior:'smooth'});
+}
+$('sGerar').onclick=()=>{const tema=$('sTema').value.trim();if(!tema){$('sMsg').className='msg err';$('sMsg').textContent='Escreva o tema primeiro.';return}
+  if(F.obj==='vender'&&!$('sChamada').value.trim()){$('sMsg').className='msg err';$('sMsg').textContent='Diga como a pessoa te chama (ex.: WhatsApp com a palavra VÍDEO).';return}
+  criar({tema,objetivo:F.obj,aparecer:F.apar,qtd:F.qtd,material:$('sMat').value.trim(),chamada:$('sChamada').value.trim(),origem:null},$('sGerar'),$('sMsg'))};
+$('sEx').onclick=()=>{const s=exemplo();DB.seqs.unshift(s);DB.atual=s.id;si=0;salvarJa();$('sTema').value=s.tema;$('sMat').value=s.material;$('sChamada').value=s.chamada;$('sChamada2').value=s.chamada;F.obj='ouvir';marca('sObj','ouvir');$('sVenda').hidden=true;$('sMsg').className='msg';$('sMsg').textContent='Exemplo carregado: influenciadora virtual na loja de pijamas.';tudo();$('q2').scrollIntoView({behavior:'smooth'})};
+$('sCont').onclick=()=>{const s=atual();const r=$('sResp').value.trim();const m=$('sMsg2');m.className='msg err';
+  if(!s){m.textContent='Crie ou abra uma sequência primeiro.';return}if(!r){m.textContent='Cole a resposta que você recebeu.';return}
+  if(F.obj2==='vender'&&!$('sChamada2').value.trim()){m.textContent='Diga como a pessoa te chama.';return}
+  criar({tema:s.tema,objetivo:F.obj2,aparecer:s.aparecer,qtd:Math.max(4,s.qtd),material:s.material,chamada:$('sChamada2').value.trim(),origem:{resposta:r,seqId:s.id,tituloAnterior:s.tema,resumo:s.cards.map((c,i)=>`${i+1}) ${c.fala}`).join(' | ').slice(0,1200)}},$('sCont'),m)};
+$('sAbrir').onchange=e=>{DB.atual=e.target.value;si=0;gravar();tudo()};
+
+/* ----- lista de Stories (passo 2) ----- */
+function adesivoTxt(a){if(!a||a.tipo==='nenhum')return'';return`${TIPOS[a.tipo]}${a.pergunta?': “'+a.pergunta+'”':''}${a.opcoes&&a.opcoes.length?' ('+a.opcoes.join(' / ')+')':''}`}
+function lista(){
+  const s=atual();$('sVazio').hidden=!!s;
+  if(!s){$('sLista').innerHTML='';return}
+  const o=s.origem?`<p class="cont">Continuação da resposta “${esc(s.origem.resposta)}” · <button class="lnk" data-orig="${esc(s.origem.seqId)}">ver sequência de origem</button></p>`:'';
+  $('sLista').innerHTML=o+s.cards.map((c,i)=>`<div class="sc${i===si?' on':''}" data-i="${i}">
+   <div class="sch"><b>Story ${i+1}</b><small>${esc(c.funcao)}</small><span class="sp"></span><button class="mini" data-a="up" aria-label="Subir Story ${i+1}">↑</button><button class="mini" data-a="down" aria-label="Descer Story ${i+1}">↓</button></div>
+   <div class="lab">🎥 Grave</div><textarea data-f="visual" rows="2">${esc(c.visual)}</textarea>
+   <div class="lab">🗣️ Fale</div><textarea data-f="fala" rows="3">${esc(c.fala)}</textarea>
+   <div class="lab">📝 Texto na tela</div><input type="text" data-f="texto" value="${esc(c.texto)}">
+   ${c.adesivo.tipo!=='nenhum'?`<div class="adv">📌 Adesivo · ${esc(adesivoTxt(c.adesivo))}</div>`:''}
+   <details class="more"><summary>Editar adesivo</summary><label>Tipo</label><select data-f="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}"${c.adesivo.tipo===k?' selected':''}>${v}</option>`).join('')}</select><label>Pergunta (ou link)</label><input type="text" data-f="pergunta" value="${esc(c.adesivo.pergunta)}"><label>Opções (separe com /)</label><input type="text" data-f="opcoes" value="${esc(c.adesivo.opcoes.join(' / '))}"></details>
+   <div class="midia"><label class="chip file">${midias[c.id]?'Trocar foto ou vídeo':'📷 Foto ou vídeo'}<input type="file" accept="image/*,video/*" data-midia="${esc(c.id)}"></label>${midias[c.id]?`<span class="mtag">${midiaTxt(c.id)}</span><button class="chip" data-a="tirar">Tirar</button>`:''}</div>
+   <div class="row" style="margin-top:10px"><button class="chip" data-a="copiar">Copiar fala</button><button class="chip" data-a="refazer">Refazer este</button><button class="chip" data-a="del">Excluir</button></div>
+   <div class="prop"></div></div>`).join('')+`<div class="row" style="margin-top:10px"><button class="chip" id="sAdd">+ Adicionar Story</button></div>`;
+  $('sAdd').onclick=()=>{s.cards.push(story('Novo Story','','','',null));agenda();lista();post()};
+}
+$('sLista').addEventListener('click',async e=>{
+  const s=atual();if(!s)return;
+  const orig=e.target.closest('[data-orig]');if(orig){const o=DB.seqs.find(x=>x.id===orig.dataset.orig);if(o){DB.atual=o.id;si=0;gravar();tudo()}else{$('sSalvo').textContent='A sequência de origem foi apagada.'}return}
+  const box=e.target.closest('[data-i]');if(!box)return;const i=+box.dataset.i;const a=e.target.closest('[data-a]')?.dataset.a;
+  if(!a){if(si!==i){si=i;document.querySelectorAll('.sc').forEach(x=>x.classList.toggle('on',+x.dataset.i===i));post();desenhaPrev()}return}
+  if(a==='copiar')return copiar(s.cards[i].fala,$('sSalvo'));
+  if(a==='tirar'){tirarMidia(s.cards[i].id);lista();post();desenhaPrev();return}
+  if(a==='up'&&i>0){[s.cards[i-1],s.cards[i]]=[s.cards[i],s.cards[i-1]];si=i-1}
+  else if(a==='down'&&i<s.cards.length-1){[s.cards[i+1],s.cards[i]]=[s.cards[i],s.cards[i+1]];si=i+1}
+  else if(a==='del'){if(s.cards.length<=1)return;if(!confirm('Excluir o Story '+(i+1)+'?'))return;s.cards.splice(i,1);si=Math.min(si,s.cards.length-1)}
+  else if(a==='refazer'){const pb=box.querySelector('.prop');pb.innerHTML='<p class="msg">Pensando em outra versão…</p>';let alt,aviso='';
+    if(sample){try{alt=await iaRefazer(s,i)}catch(err){aviso=erroTxt(err)+' Alternativa dos modelos:'}}if(!alt)alt=refazerModelo(s,i);
+    box._alt=alt;pb.innerHTML=`<div class="alt">${aviso?`<p class="msg">${esc(aviso)}</p>`:''}<b>Outra versão</b><p>🎥 ${esc(alt.visual)}</p><p>🗣️ ${esc(alt.fala)}</p><p>📝 ${esc(alt.texto)}</p><div class="row"><button class="chip" data-a="usar">Usar esta</button><button class="chip" data-a="manter">Manter a minha</button></div></div>`;return}
+  else if(a==='usar'&&box._alt){const alt=box._alt;alt.id=s.cards[i].id;s.cards[i]=alt}
+  else if(a==='manter'){box.querySelector('.prop').innerHTML='';return}
+  else return;
+  agenda();lista();post();desenhaPrev();
+});
+$('sLista').addEventListener('change',e=>{const id=e.target.dataset.midia;if(!id)return;const s=atual();const i=s.cards.findIndex(c=>c.id===id);$('sSalvo').textContent='Carregando…';
+  carregarMidia(e.target.files[0],id,ok=>{$('sSalvo').textContent=ok?'Mídia colocada no Story '+(i+1)+' ✓':'Não consegui abrir esse arquivo. Tente MP4, MOV ou foto.';if(ok)si=i;lista();post();desenhaPrev()})});
+$('sLista').addEventListener('input',e=>{if(e.target.dataset.midia)return;const s=atual();const f=e.target.dataset.f;if(!s||!f)return;const i=+e.target.closest('[data-i]').dataset.i;const c=s.cards[i];
+  if(f==='tipo')c.adesivo.tipo=e.target.value;else if(f==='pergunta')c.adesivo.pergunta=e.target.value;else if(f==='opcoes')c.adesivo.opcoes=e.target.value.split('/').map(x=>x.trim()).filter(Boolean);else c[f]=e.target.value;
+  agenda();if(i===si){desenhaPrev();if(f!=='visual')post()}});
+
+/* ----- postar (passo 3) ----- */
+function post(){
+  const s=atual();if(!s){$('sPost').innerHTML='<p class="msg">Os Stories aparecem aqui depois do passo 1.</p>';return}
+  si=Math.min(si,s.cards.length-1);const c=s.cards[si];const ad=c.adesivo;const E=est(s);
+  $('sPost').innerHTML=`<div class="pnav"><button class="chip" id="pAnt" ${si===0?'disabled':''}>← Anterior</button><b>Story ${si+1} de ${s.cards.length}</b><button class="chip" id="pProx" ${si===s.cards.length-1?'disabled':''}>Próximo →</button></div>
+   <div class="lab">🎥 Grave</div><p style="margin:2px 0 8px"><b>${esc(c.visual)||'—'}</b></p>
+   <div class="lab">🗣️ Fale</div><p class="bigtxt" id="pFala">${esc(c.fala)||'—'}</p>
+   <div class="lab">📝 Texto na tela</div><p class="bigtxt sm" id="pTexto">${esc(c.texto)||'—'}</p>
+   <div class="row"><button class="chip" id="pCF">Copiar fala</button><button class="chip" id="pCT">Copiar texto</button></div>
+   ${ad.tipo!=='nenhum'?`<div class="stick" id="pStick"><b>📌 Coloque no Instagram (fora da arte)</b><p class="msg" style="margin:4px 0 0">${esc(TIPOS[ad.tipo])}${ad.pergunta?': '+esc(ad.pergunta):''}</p>${ad.opcoes.length?`<p class="msg" style="margin:2px 0 0">Opções: ${esc(ad.opcoes.join(' / '))}</p>`:''}<button class="chip" id="pCS" style="margin-top:8px">Copiar ${ad.tipo==='link'?'link':'pergunta'}</button></div>`:''}
+   <div class="ajustes"><b class="ajt">Ajustar a arte</b><span class="msg" style="margin:0"> · vale para todos os Stories desta sequência</span>
+   <label>Fonte</label><div class="row" id="aFonte">${Object.entries(SFONTS).map(([k,v])=>`<button class="chip ${v[2]}" data-v="${k}" aria-pressed="${E.fonte===k}">${v[0]}</button>`).join('')}</div>
+   <label>Estilo do texto</label><div class="row" id="aTipo">${[['simples','Simples'],['caixa','Caixa'],['contorno','Contorno']].map(([k,v])=>`<button class="chip" data-v="${k}" aria-pressed="${E.tipo===k}">${v}</button>`).join('')}</div>
+   <label>Cor do fundo</label><div class="pal" id="pPal">${PAL.map(h=>`<button class="sw8" data-c="${h}" style="background:${h}" aria-label="Fundo ${h}" aria-pressed="${(s.cor||'#111111').toLowerCase()===h.toLowerCase()}"></button>`).join('')}</div>
+   ${E.tipo==='caixa'?`<label>Cor da caixa</label><div class="pal" id="aCaixa">${PAL.map(h=>`<button class="sw8" data-c="${h}" style="background:${h}" aria-label="Caixa ${h}" aria-pressed="${E.caixa.toLowerCase()===h.toLowerCase()}"></button>`).join('')}</div>`:''}
+   <label>Cor do texto</label><div class="pal" id="aTxt"><button class="chip" data-c="" aria-pressed="${!E.txt}">Automática</button>${PAL.map(h=>`<button class="sw8" data-c="${h}" style="background:${h}" aria-label="Texto ${h}" aria-pressed="${E.txt.toLowerCase()===h.toLowerCase()}"></button>`).join('')}</div>
+   <label for="aTam" class="rl"><span>Tamanho do texto</span><span id="aTamV">${E.tam}</span></label><input type="range" id="aTam" min="50" max="140" value="${E.tam}">
+   <label for="aPos" class="rl"><span>Posição na tela</span><span id="aPosV">${E.pos}%</span></label><input type="range" id="aPos" min="10" max="85" value="${E.pos}">
+   </div>
+   ${midias[c.id]&&midias[c.id].tipo==='video'?`<div class="row" style="margin-top:14px"><button class="btn" id="pVid">Gerar vídeo deste Story</button><button class="chip" id="pPng">Baixar só a arte</button></div><label class="sw"><input type="checkbox" id="pSom" checked> Manter o som do vídeo</label><p class="msg">O vídeo sai com o texto por cima, até ${Math.min(60,midias[c.id].dur||15)} segundos.</p><div class="bar" id="pBar" hidden><i></i></div><div id="pOut" hidden><video id="pOutV" controls playsinline style="width:100%;max-width:240px;border-radius:14px;margin-top:10px;display:block"></video><div class="row" style="margin-top:10px"><button class="btn" id="pSalvarV">Salvar o vídeo</button></div><p class="msg">Se não salvar, toque e segure o vídeo.</p></div>`:`<div class="row" style="margin-top:14px"><button class="btn" id="pPng">Baixar arte</button></div>`}
+   <div class="row" style="margin-top:8px"><label class="chip file">${midias[c.id]?'Trocar foto ou vídeo':'📷 Foto ou vídeo'}<input type="file" id="pFoto" accept="image/*,video/*"></label>${midias[c.id]?`<span class="mtag">${midiaTxt(c.id)}</span>`:''}</div>
+   <p class="msg">A arte sai em 1080 × 1920 com o texto na tela. Se o botão não salvar, toque e segure a imagem.</p>
+   <div class="row" style="margin-top:6px"><button class="chip" id="pRot">Copiar roteiro completo</button></div>
+   <p class="msg" id="pMsg"></p>`;
+  $('pAnt').onclick=()=>{si--;sync()};$('pProx').onclick=()=>{si++;sync()};
+  $('pCF').onclick=()=>copiar(c.fala,$('pMsg'));$('pCT').onclick=()=>copiar(c.texto,$('pMsg'));
+  if($('pCS'))$('pCS').onclick=()=>copiar(ad.pergunta,$('pMsg'));
+  $('pPal').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;s.cor=b.dataset.c;agenda();post();desenhaPrev()};
+  const setE=(k,v,re)=>{s.estilo=Object.assign(est(s),{[k]:v});agenda();if(re)post();desenhaPrev()};
+  $('aFonte').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setE('fonte',b.dataset.v,1)};
+  $('aTipo').onclick=e=>{const b=e.target.closest('[data-v]');if(b){const ex=est(s);if(b.dataset.v==='caixa'&&!s.estilo?.caixaEscolhida)s.estilo=Object.assign(ex,{caixa:inkFor(s.cor||'#111111')==='#ffffff'?'#ffffff':'#111111'});setE('tipo',b.dataset.v,1)}};
+  if($('aCaixa'))$('aCaixa').onclick=e=>{const b=e.target.closest('[data-c]');if(b){s.estilo=Object.assign(est(s),{caixaEscolhida:true});setE('caixa',b.dataset.c,1)}};
+  $('aTxt').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setE('txt',b.dataset.c,1)};
+  $('aTam').oninput=e=>{$('aTamV').textContent=e.target.value;setE('tam',+e.target.value,0)};
+  $('aPos').oninput=e=>{$('aPosV').textContent=e.target.value+'%';setE('pos',+e.target.value,0)};
+  $('pFoto').onchange=e=>{$('pMsg').textContent='Carregando…';carregarMidia(e.target.files[0],c.id,ok=>{lista();post();desenhaPrev();if(!ok)$('pMsg').textContent='Não consegui abrir esse arquivo.'})};
+  if($('pVid'))$('pVid').onclick=()=>gravarVideo(s,c);
+  $('pRot').onclick=()=>copiar(s.cards.map((x,k)=>`STORY ${k+1}\nGrave: ${x.visual}\nFale: ${x.fala}\nTexto na tela: ${x.texto}${x.adesivo.tipo!=='nenhum'?'\nAdesivo: '+adesivoTxt(x.adesivo):''}`).join('\n\n'),$('pMsg'));
+  $('pPng').onclick=baixarArte;
+}
+function sync(){document.querySelectorAll('.sc').forEach(x=>x.classList.toggle('on',+x.dataset.i===si));post();desenhaPrev()}
+
+/* ----- desenho 9:16 ----- */
+function quebra(c,t,maxW){const out=[];String(t||'').split('\n').forEach(par=>{let l='';par.split(/\s+/).filter(Boolean).forEach(w=>{const x=l?l+' '+w:w;if(c.measureText(x).width>maxW&&l){out.push(l);l=w}else l=x});out.push(l)});return out}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function desenha(cv,s,card,comAdesivo){
+  const c=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/1080;const bg=s.cor||'#111111';
+  c.fillStyle=bg;c.fillRect(0,0,W,H);let ink=inkFor(bg);
+  const md=midias[card.id];const src=md&&(md.tipo==='foto'||md.el.readyState>=2)?md.el:null;
+  if(src){const sw=md.tipo==='video'?src.videoWidth:src.width,sh=md.tipo==='video'?src.videoHeight:src.height;if(sw&&sh){const r=Math.max(W/sw,H/sh),w=sw*r,h=sh*r;c.drawImage(src,(W-w)/2,(H-h)/2,w,h);c.fillStyle='rgba(0,0,0,.30)';c.fillRect(0,0,W,H);ink='#ffffff'}}
+  c.textAlign='center';c.textBaseline='middle';
+  const E=est(s),tpl=SFONTS[E.fonte][1];
+  if(card.texto){let fs=E.tam,ls;const maxW=W-(E.tipo==='caixa'?220:170)*k;do{c.font=tpl.replace('{s}',fs*k);ls=quebra(c,card.texto,maxW);fs-=4}while((ls.length*fs*1.2>H*0.45||ls.some(l=>c.measureText(l).width>maxW+30*k))&&fs>36);fs+=4;
+    c.font=tpl.replace('{s}',fs*k);const lh=fs*1.25*k;let y=H*E.pos/100-(ls.length*lh)/2+lh/2;
+    let cor=E.txt||(E.tipo==='caixa'?inkFor(E.caixa):ink);
+    if(E.tipo==='simples'){c.fillStyle='#ff5a1f';c.fillRect(W/2-60*k,y-lh/2-44*k,120*k,10*k)}
+    ls.forEach(l=>{if(E.tipo==='caixa'){const w=c.measureText(l).width+fs*0.7*k;c.fillStyle=E.caixa;rr(c,W/2-w/2,y-lh/2,w,lh,14*k);c.fill()}
+      if(E.tipo==='contorno'){c.lineJoin='round';c.lineWidth=Math.max(6,fs*0.14)*k;c.strokeStyle=inkFor(cor)==='#111111'?'#111111':'#ffffff';c.strokeText(l,W/2,y)}
+      c.fillStyle=cor;c.fillText(l,W/2,y);y+=lh})}
+  if(comAdesivo&&card.adesivo.tipo!=='nenhum'){const a=card.adesivo,bw=700*k,x=(W-bw)/2,y0=est(s).pos>52?H*0.1:H*0.62;
+    c.font=`700 ${40*k}px Inter,sans-serif`;const pq=quebra(c,a.pergunta||'',bw-70*k).slice(0,3);
+    const ops=(a.tipo==='enquete'||a.tipo==='quiz')?a.opcoes:[];c.font=`600 ${36*k}px Inter,sans-serif`;const ol=ops.map(o=>quebra(c,o,bw-90*k)[0]);
+    const bh=(90+pq.length*52+ol.length*78+(a.tipo==='caixinha'?70:0)+30)*k;
+    c.save();c.setLineDash([18*k,12*k]);c.lineWidth=5*k;c.strokeStyle=ink;c.globalAlpha=.85;rr(c,x,y0,bw,bh,28*k);c.stroke();c.restore();
+    c.fillStyle=ink;c.globalAlpha=.9;c.font=`600 ${32*k}px Inter,sans-serif`;c.fillText(TIPOS[a.tipo].toUpperCase(),W/2,y0+52*k);
+    let y=y0+(90+26)*k;c.font=`700 ${40*k}px Inter,sans-serif`;pq.forEach(l=>{c.fillText(l,W/2,y);y+=52*k});
+    if(a.tipo==='caixinha'){c.globalAlpha=.6;c.font=`500 ${32*k}px Inter,sans-serif`;c.fillText('Toque para responder',W/2,y+20*k);c.globalAlpha=.9}
+    y+=26*k;c.font=`600 ${36*k}px Inter,sans-serif`;ol.forEach(o=>{c.save();c.globalAlpha=.35;c.lineWidth=3*k;c.strokeStyle=ink;rr(c,x+40*k,y-30*k,bw-80*k,60*k,30*k);c.stroke();c.restore();c.fillText(o,W/2,y);y+=78*k});c.globalAlpha=1}
+}
+function desenhaPrev(){const s=atual(),cv=$('scv');if(!s){const c=cv.getContext('2d');c.fillStyle='#1b1b1b';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#bbb';c.textAlign='center';c.font='600 46px Inter,sans-serif';c.fillText('Seus Stories aparecem aqui',540,940);$('snote').textContent='Prévia em 9:16.';return}
+  desenha(cv,s,s.cards[si],!gravando);$('snote').textContent=`Prévia do Story ${si+1}. O adesivo pontilhado é só um lembrete: coloque-o no Instagram.`}
+
+/* ----- copiar e baixar ----- */
+async function copiar(t,el){window.__ultimaCopia=t;let ok=false;if(t){try{ok=await Promise.race([navigator.clipboard.writeText(t).then(()=>true),new Promise(r=>setTimeout(()=>r(false),900))])}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}}
+  if(el){el.className='msg';el.textContent=!t?'Nada para copiar.':ok?'Copiado ✓':'Não consegui copiar sozinho: selecione o texto e copie.'}}
+let dl=null;use('downloads').then(d=>{dl=d});
+async function baixarArte(){const s=atual();const card=s.cards[si];const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;desenha(cv,s,card,false);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));window.__ultimoPNG={w:cv.width,h:cv.height,size:blob.size,url:cv.toDataURL('image/png')};
+  if(dl){try{await dl.save({filename:`story-${si+1}.png`,data:blob});$('pMsg').textContent='Arte salva ✓';return}catch(e){}}
+  const m=document.createElement('div');m.className='smodal';m.innerHTML=`<div class="box"><p><b>Toque e segure a imagem</b> para salvar nas Fotos.</p><img src="${window.__ultimoPNG.url}" alt="Arte do Story ${si+1}"><button class="btn" style="width:100%;margin-top:10px">Fechar</button></div>`;m.onclick=e=>{if(e.target===m||e.target.tagName==='BUTTON')m.remove()};document.body.appendChild(m)}
+
+/* ----- histórico ----- */
+function hist(){const has=DB.seqs.length>1;$('sHist').hidden=!has;if(has)$('sAbrir').innerHTML=DB.seqs.map(s=>`<option value="${esc(s.id)}"${s.id===DB.atual?' selected':''}>${esc((s.origem?'Continuação: '+s.origem.resposta:s.tema)+' · '+new Date(s.criado).toLocaleDateString('pt-BR'))}</option>`).join('')}
+function tudo(){const s=atual();if(s&&s.chamada&&!$('sChamada2').value)$('sChamada2').value=s.chamada;lista();post();desenhaPrev();hist()}
+window.__stories={DB:()=>DB,atual,midias};
+let ultQ=0;(function loopV(now){requestAnimationFrame(loopV);if(gravando||$('tabStories').hidden||now-ultQ<40)return;const s=atual();const m=s&&s.cards[si]&&midias[s.cards[si].id];if(m&&m.tipo==='video'){ultQ=now;desenhaPrev()}})(0);
+let actx=null;
+function pickMime(audio){for(const m of(audio?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']:['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'])){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}return ''}
+let vidBlob=null,vidExt='mp4';
+async function gravarVideo(s,card){
+  const m=midias[card.id];const cv=$('scv');const msg=$('pMsg');
+  const mime=pickMime(false);if(!mime||!cv.captureStream){msg.textContent='Este navegador não grava vídeo. Use o Safari ou o Chrome atualizado.';return}
+  const v=m.el;const som=$('pSom').checked;const dur=Math.max(3,Math.min(60,m.dur||15));
+  const b=$('pVid');b.disabled=true;$('pBar').hidden=false;const bar=$('pBar').firstElementChild;gravando=true;
+  let aSrc=null; // tudo dentro do toque (exigência do iPhone)
+  if(som){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();if(!v._src)v._src=actx.createMediaElementSource(v);aSrc=actx.createMediaStreamDestination();v._src.connect(aSrc);v.muted=false}catch(e){aSrc=null}}
+  v.loop=false;try{v.currentTime=0}catch(e){}v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+  const stream=cv.captureStream(30);if(aSrc){const tr=aSrc.stream.getAudioTracks()[0];if(tr)stream.addTrack(tr)}
+  const mime2=pickMime(!!aSrc)||mime;vidExt=mime2.includes('mp4')?'mp4':'webm';
+  let rec;try{rec=new MediaRecorder(stream,{mimeType:mime2,videoBitsPerSecond:2500000,audioBitsPerSecond:128000})}catch(e){rec=new MediaRecorder(stream)}
+  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const fim=new Promise(r=>rec.onstop=r);
+  const t1=performance.now();await new Promise(r=>{(function w(){if(v.currentTime>0.02||performance.now()-t1>1500)r();else requestAnimationFrame(w)})()});
+  rec.start(250);const st=performance.now();
+  await new Promise(res=>{(function step(){const t=(performance.now()-st)/1000;desenha(cv,s,card,false);bar.style.width=Math.min(100,t/dur*100)+'%';msg.textContent='Gravando… '+Math.max(0,Math.ceil(dur-t))+' s. Deixe esta tela aberta.';if(t>=dur||v.ended){res();return}requestAnimationFrame(step)})()});
+  rec.stop();await fim;gravando=false;v.loop=true;v.muted=true;if(aSrc){try{v._src.disconnect()}catch(e){}}v.play().catch(()=>{});
+  vidBlob=new Blob(chunks,{type:(rec.mimeType||mime2).split(';')[0]});const ov=$('pOutV');if(ov.src)URL.revokeObjectURL(ov.src);ov.src=URL.createObjectURL(vidBlob);
+  $('pOut').hidden=false;$('pBar').hidden=true;b.disabled=false;b.textContent='Gerar de novo';msg.textContent='✓ Vídeo pronto ('+(vidBlob.size/1048576).toFixed(1)+' MB). O adesivo você coloca no Instagram.';
+  window.__ultimoVideo={size:vidBlob.size,tipo:vidBlob.type};
+  $('pSalvarV').onclick=async()=>{if(dl){try{await dl.save({filename:'story-'+(si+1)+'.'+vidExt,data:vidBlob});msg.textContent='Vídeo salvo ✓';return}catch(e){}}msg.textContent='Toque e segure o vídeo para salvar.'};
+  desenhaPrev();
+}
+tudo();
+
+/* ----- abas Reels / Stories ----- */
+function aba(v){$('tabReels').hidden=v!=='reels';$('tabStories').hidden=v!=='stories';document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===v?'true':'false'));try{localStorage.setItem('ssia-aba',v)}catch(e){};if(v==='stories')desenhaPrev()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){aba(b.dataset.tab);window.scrollTo(0,0)}});
+let ab='reels';try{ab=localStorage.getItem('ssia-aba')||'reels'}catch(e){}aba(ab);
+}
+</script>
+<button type="button" class="sair-studio" onclick="studioAuth.sair()">Sair da conta</button>
+</body>
+</html>
