@@ -102,6 +102,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
 .smodal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 .smodal .box{background:var(--bg);color:var(--ink);border-radius:16px;padding:14px;max-width:380px;width:100%;max-height:92vh;overflow:auto}.smodal img{width:100%;border-radius:10px}
 @media(max-width:480px){.top{flex-wrap:wrap}.top .tag{display:none}.tabs{margin-left:0;width:100%}.tabs button{flex:1}}
+.sdots{margin:8px 0 2px;gap:6px}.sdots .chip{min-width:40px}.sbaixar{border-top:1px solid var(--line,#333);margin-top:18px}
 </style>
 <style>
 /* ================= VISUAL CINEMATOGRÁFICO (família RoteiroVox) ================= */
@@ -310,7 +311,7 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
 <div id="tabReels">
 <section class="hero">
   <h1>Seu reel pronto em 3 minutos, sem falar com a câmera</h1>
-  <p>10 ganchos para o seu nicho, 10 estilos de edição animada e a legenda pronta. Suba 10 segundos de qualquer vídeo seu e baixe o reel.</p>
+  <p>10 ganchos para o seu nicho, 10 estilos de edição animada e a legenda pronta. Suba um vídeo seu de 10 a 60 segundos e baixe o reel pronto.</p>
   <nav class="nav"><a href="#p1">1 · Perfil</a><a href="#p2">2 · Gancho</a><a href="#p3">3 · Estilo</a><a href="#p4">4 · Vídeo</a><a href="#p5">5 · Legenda</a><a href="#p6">6 · Baixar</a></nav>
 </section>
 
@@ -384,7 +385,7 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
       <h2><span class="n">4</span>Seu vídeo</h2>
       <p class="sub">Um vídeo real e natural: você no dia a dia, trabalhando, uma paisagem. Escolha a duração abaixo: de 10 segundos até o vídeo inteiro. Também funciona com foto.</p>
       <label class="file btn ghost" for="media" style="margin:0">Enviar vídeo ou foto<input type="file" id="media" accept="video/*,image/*"></label>
-      <div class="row" style="gap:16px;margin-top:12px"><div style="flex:1 1 180px"><label for="dur" style="margin-top:0">Duração do reel</label><select id="dur"><option value="10">10 segundos</option><option value="15">15 segundos</option><option value="30">30 segundos</option><option value="60">Vídeo inteiro (até 60 s)</option></select></div><div style="flex:1 1 180px"><label for="q" style="margin-top:0">Qualidade do arquivo</label><select id="q"><option value="3.5">Normal (para postar)</option><option value="1.8">Leve (para enviar no WhatsApp)</option></select></div></div>
+      <div class="row" style="gap:16px;margin-top:12px"><div style="flex:1 1 180px"><label for="dur" style="margin-top:0">Duração do reel</label><select id="dur"><option value="10" selected>10 segundos</option><option value="15">15 segundos</option><option value="20">20 segundos</option><option value="25">25 segundos</option><option value="30">30 segundos</option><option value="35">35 segundos</option><option value="40">40 segundos</option><option value="45">45 segundos</option><option value="50">50 segundos</option><option value="55">55 segundos</option><option value="60">60 segundos</option></select></div><div style="flex:1 1 180px"><label for="q" style="margin-top:0">Qualidade do arquivo</label><select id="q"><option value="3.5">Normal (para postar)</option><option value="1.8">Leve (para enviar no WhatsApp)</option></select></div></div>
       <label class="sw" id="soundRow" hidden><input type="checkbox" id="sound" checked> Manter o som do vídeo</label>
       <p class="msg" id="mediaMsg">Nenhum arquivo ainda. Enquanto isso, a prévia usa uma cena de demonstração.</p>
     </section>
@@ -421,7 +422,7 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
 <section class="hero">
   <h1>Seus Stories prontos: o que filmar, falar e perguntar</h1>
   <p>Diga o tema e o que você quer que o público faça. Você recebe a sequência pronta, com fala, texto na tela e adesivo. Depois, transforma uma resposta real em novos Stories.</p>
-  <nav class="nav"><a href="#q1">1 · Tema</a><a href="#q2">2 · Seus Stories</a><a href="#q3">3 · Postar</a><a href="#q4">4 · Continuar</a></nav>
+  <nav class="nav"><a href="#q1">1 · Tema</a><a href="#q2">2 · Seus Stories</a><a href="#q4">3 · Continuar</a></nav>
 </section>
 <main class="wrap">
   <aside class="preview" aria-label="Prévia do Story">
@@ -456,20 +457,15 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
 
     <section class="step" id="q2">
       <h2><span class="n">2</span>Seus Stories</h2>
-      <p class="sub">Toque em um Story para ver na prévia. Pode editar a fala e o texto à vontade: salva sozinho.</p>
+      <p class="sub">Um Story por vez: veja o que gravar e falar, ponha sua foto ou vídeo e baixe. Use ← → para passar. Tudo salva sozinho.</p>
       <p class="msg" id="sVazio">Ainda não há Stories. Faça o passo 1 ou veja o exemplo.</p>
       <div id="sLista" class="slist"></div>
       <p class="msg" id="sSalvo"></p>
-    </section>
-
-    <section class="step" id="q3">
-      <h2><span class="n">3</span>Postar</h2>
-      <p class="sub">Um Story por vez. Copie a fala, baixe a arte e coloque o adesivo no Instagram.</p>
-      <div id="sPost"><p class="msg">Os Stories aparecem aqui depois do passo 1.</p></div>
+      <div id="sPost"></div>
     </section>
 
     <section class="step" id="q4">
-      <h2><span class="n">4</span>Recebeu respostas? Continue a conversa</h2>
+      <h2><span class="n">3</span>Recebeu respostas? Continue a conversa</h2>
       <p class="sub">Cole uma resposta real que chegou. O app cria os próximos Stories começando por ela. O nome de quem respondeu não aparece.</p>
       <label for="sResp">Resposta recebida</label>
       <input type="text" id="sResp" placeholder="Ex.: brinco de argola" autocomplete="off">
@@ -634,7 +630,7 @@ $('media').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.cre
   if(old&&old.el&&old.el.remove)old.el.remove();
   if(f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.playsInline=true;v.preload='auto';v.loop=true;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);v.src=url;v.load();
     v.onloadeddata=()=>{S.media={type:'video',el:v,url};t0=performance.now();v.play().catch(()=>{});const d=Math.round(v.duration||0);$('soundRow').hidden=false;
-      const opt=d>=55?60:d>=28?30:d>=14?15:10;$('dur').value=String(opt);S.dur=opt;$('mediaMsg').textContent='Vídeo carregado ✓ ('+d+'s). Duração ajustada para '+(opt===60?'o vídeo inteiro (até 60 s)':opt+' segundos')+'.'};v.onerror=()=>{$('mediaMsg').textContent='Não consegui abrir esse vídeo. Tente outro arquivo (MP4 ou MOV).'}}
+      const opt=Math.max(10,Math.min(60,Math.floor(d/5)*5));$('dur').value=String(opt);S.dur=opt;$('mediaMsg').textContent='Vídeo carregado ✓ ('+d+'s). Duração ajustada para '+opt+' segundos'+(d>60?' (o máximo é 60)':'')+'. Você pode mudar de 10 a 60 s.'};v.onerror=()=>{$('mediaMsg').textContent='Não consegui abrir esse vídeo. Tente outro arquivo (MP4 ou MOV).'}}
   else{$('soundRow').hidden=true;const im=new Image();im.onload=()=>{S.media={type:'image',el:im,url};$('mediaMsg').textContent='Foto carregada ✓ Veja a prévia.'};im.src=url}};
 
 // IA
@@ -870,24 +866,32 @@ function adesivoTxt(a){if(!a||a.tipo==='nenhum')return'';return`${TIPOS[a.tipo]}
 function lista(){
   const s=atual();$('sVazio').hidden=!!s;
   if(!s){$('sLista').innerHTML='';return}
+  si=Math.min(si,s.cards.length-1);const i=si,c=s.cards[i],n=s.cards.length;
   const o=s.origem?`<p class="cont">Continuação da resposta “${esc(s.origem.resposta)}” · <button class="lnk" data-orig="${esc(s.origem.seqId)}">ver sequência de origem</button></p>`:'';
-  $('sLista').innerHTML=o+s.cards.map((c,i)=>`<div class="sc${i===si?' on':''}" data-i="${i}">
-   <div class="sch"><b>Story ${i+1}</b><small>${esc(c.funcao)}</small><span class="sp"></span><button class="mini" data-a="up" aria-label="Subir Story ${i+1}">↑</button><button class="mini" data-a="down" aria-label="Descer Story ${i+1}">↓</button></div>
-   <div class="lab">🎥 Grave</div><textarea data-f="visual" rows="2">${esc(c.visual)}</textarea>
-   <div class="lab">🗣️ Fale</div><textarea data-f="fala" rows="3">${esc(c.fala)}</textarea>
+  const op=c.adesivo.tipo==='enquete'||c.adesivo.tipo==='quiz';
+  $('sLista').innerHTML=o+`<div class="sc on" data-i="${i}">
+   <div class="pnav"><button class="chip" data-a="ant" ${i===0?'disabled':''}>← Anterior</button><b>Story ${i+1} de ${n}</b><button class="chip" data-a="prox" ${i===n-1?'disabled':''}>Próximo →</button></div>
+   <div class="row sdots">${s.cards.map((x,k)=>`<button class="chip" data-a="ir" data-n="${k}" aria-pressed="${k===i}" aria-label="Ir para o Story ${k+1}">${k+1}</button>`).join('')}<button class="chip" id="sAdd" aria-label="Adicionar Story">+ Story</button></div>
+   ${c.funcao?`<p class="msg" style="margin:6px 0 0">${esc(c.funcao)}</p>`:''}
+   <div class="lab">🎥 O que gravar</div><textarea data-f="visual" rows="2">${esc(c.visual)}</textarea>
+   <div class="lab">🗣️ O que falar</div><textarea data-f="fala" rows="3">${esc(c.fala)}</textarea>
    <div class="lab">📝 Texto na tela</div><input type="text" data-f="texto" value="${esc(c.texto)}">
-   ${c.adesivo.tipo!=='nenhum'?`<div class="adv">📌 Adesivo · ${esc(adesivoTxt(c.adesivo))}</div>`:''}
-   <details class="more"><summary>Editar adesivo</summary><label>Tipo</label><select data-f="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}"${c.adesivo.tipo===k?' selected':''}>${v}</option>`).join('')}</select><label>Pergunta (ou link)</label><input type="text" data-f="pergunta" value="${esc(c.adesivo.pergunta)}"><label>Opções (separe com /)</label><input type="text" data-f="opcoes" value="${esc(c.adesivo.opcoes.join(' / '))}"></details>
-   <div class="midia"><label class="chip file">${midias[c.id]?'Trocar foto ou vídeo':'📷 Foto ou vídeo'}<input type="file" accept="image/*,video/*" data-midia="${esc(c.id)}"></label>${midias[c.id]?`<span class="mtag">${midiaTxt(c.id)}</span><button class="chip" data-a="tirar">Tirar</button>`:''}</div>
-   <div class="row" style="margin-top:10px"><button class="chip" data-a="copiar">Copiar fala</button><button class="chip" data-a="refazer">Refazer este</button><button class="chip" data-a="del">Excluir</button></div>
-   <div class="prop"></div></div>`).join('')+`<div class="row" style="margin-top:10px"><button class="chip" id="sAdd">+ Adicionar Story</button></div>`;
-  $('sAdd').onclick=()=>{s.cards.push(story('Novo Story','','','',null));agenda();lista();post()};
+   <div class="lab">📷 Foto ou vídeo deste Story</div>
+   <div class="midia"><label class="chip file">${midias[c.id]?'Trocar foto ou vídeo':'Pôr foto ou vídeo'}<input type="file" accept="image/*,video/*" data-midia="${esc(c.id)}"></label>${midias[c.id]?`<span class="mtag">${midiaTxt(c.id)}</span><button class="chip" data-a="tirar">Tirar</button>`:'<span class="msg" style="margin:0">Opcional. Sem foto, sai com fundo colorido.</span>'}</div>
+   <div class="lab">📌 Adesivo · você coloca dentro do Instagram</div>
+   <select data-f="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}"${c.adesivo.tipo===k?' selected':''}>${v}</option>`).join('')}</select>
+   ${c.adesivo.tipo!=='nenhum'?`<label>${c.adesivo.tipo==='link'?'Link':'Pergunta'}</label><input type="text" data-f="pergunta" value="${esc(c.adesivo.pergunta)}">${op?`<label>Opções (separe com /)</label><input type="text" data-f="opcoes" value="${esc(c.adesivo.opcoes.join(' / '))}">`:''}<div class="row" style="margin-top:8px"><button class="chip" data-a="copiarAd">Copiar ${c.adesivo.tipo==='link'?'link':'pergunta'}</button></div>`:''}
+   <div class="row" style="margin-top:12px"><button class="chip" data-a="copiar">Copiar fala</button><button class="chip" data-a="refazer">Refazer este</button><button class="chip" data-a="up" ${i===0?'disabled':''}>Mover ←</button><button class="chip" data-a="down" ${i===n-1?'disabled':''}>Mover →</button><button class="chip" data-a="del">Excluir</button></div>
+   <div class="prop"></div></div>`;
+  $('sAdd').onclick=e=>{e.stopPropagation();s.cards.push(story('Novo Story','','','',null));si=s.cards.length-1;agenda();lista();post();desenhaPrev()};
 }
 $('sLista').addEventListener('click',async e=>{
   const s=atual();if(!s)return;
   const orig=e.target.closest('[data-orig]');if(orig){const o=DB.seqs.find(x=>x.id===orig.dataset.orig);if(o){DB.atual=o.id;si=0;gravar();tudo()}else{$('sSalvo').textContent='A sequência de origem foi apagada.'}return}
   const box=e.target.closest('[data-i]');if(!box)return;const i=+box.dataset.i;const a=e.target.closest('[data-a]')?.dataset.a;
   if(!a){if(si!==i){si=i;document.querySelectorAll('.sc').forEach(x=>x.classList.toggle('on',+x.dataset.i===i));post();desenhaPrev()}return}
+  if(a==='ant'||a==='prox'||a==='ir'){si=a==='ant'?Math.max(0,si-1):a==='prox'?Math.min(s.cards.length-1,si+1):+e.target.closest('[data-a]').dataset.n;lista();post();desenhaPrev();return}
+  if(a==='copiarAd')return copiar(s.cards[i].adesivo.pergunta,$('sSalvo'));
   if(a==='copiar')return copiar(s.cards[i].fala,$('sSalvo'));
   if(a==='tirar'){tirarMidia(s.cards[i].id);lista();post();desenhaPrev();return}
   if(a==='up'&&i>0){[s.cards[i-1],s.cards[i]]=[s.cards[i],s.cards[i-1]];si=i-1}
@@ -905,18 +909,13 @@ $('sLista').addEventListener('change',e=>{const id=e.target.dataset.midia;if(!id
   carregarMidia(e.target.files[0],id,ok=>{$('sSalvo').textContent=ok?'Mídia colocada no Story '+(i+1)+' ✓':'Não consegui abrir esse arquivo. Tente MP4, MOV ou foto.';if(ok)si=i;lista();post();desenhaPrev()})});
 $('sLista').addEventListener('input',e=>{if(e.target.dataset.midia)return;const s=atual();const f=e.target.dataset.f;if(!s||!f)return;const i=+e.target.closest('[data-i]').dataset.i;const c=s.cards[i];
   if(f==='tipo')c.adesivo.tipo=e.target.value;else if(f==='pergunta')c.adesivo.pergunta=e.target.value;else if(f==='opcoes')c.adesivo.opcoes=e.target.value.split('/').map(x=>x.trim()).filter(Boolean);else c[f]=e.target.value;
-  agenda();if(i===si){desenhaPrev();if(f!=='visual')post()}});
+  agenda();if(f==='tipo'){lista();post();desenhaPrev();return}if(i===si){desenhaPrev();if(f!=='visual')post()}});
 
 /* ----- postar (passo 3) ----- */
 function post(){
-  const s=atual();if(!s){$('sPost').innerHTML='<p class="msg">Os Stories aparecem aqui depois do passo 1.</p>';return}
+  const s=atual();if(!s){$('sPost').innerHTML='';return}
   si=Math.min(si,s.cards.length-1);const c=s.cards[si];const ad=c.adesivo;const E=est(s);
-  $('sPost').innerHTML=`<div class="pnav"><button class="chip" id="pAnt" ${si===0?'disabled':''}>← Anterior</button><b>Story ${si+1} de ${s.cards.length}</b><button class="chip" id="pProx" ${si===s.cards.length-1?'disabled':''}>Próximo →</button></div>
-   <div class="lab">🎥 Grave</div><p style="margin:2px 0 8px"><b>${esc(c.visual)||'—'}</b></p>
-   <div class="lab">🗣️ Fale</div><p class="bigtxt" id="pFala">${esc(c.fala)||'—'}</p>
-   <div class="lab">📝 Texto na tela</div><p class="bigtxt sm" id="pTexto">${esc(c.texto)||'—'}</p>
-   <div class="row"><button class="chip" id="pCF">Copiar fala</button><button class="chip" id="pCT">Copiar texto</button></div>
-   ${ad.tipo!=='nenhum'?`<div class="stick" id="pStick"><b>📌 Coloque no Instagram (fora da arte)</b><p class="msg" style="margin:4px 0 0">${esc(TIPOS[ad.tipo])}${ad.pergunta?': '+esc(ad.pergunta):''}</p>${ad.opcoes.length?`<p class="msg" style="margin:2px 0 0">Opções: ${esc(ad.opcoes.join(' / '))}</p>`:''}<button class="chip" id="pCS" style="margin-top:8px">Copiar ${ad.tipo==='link'?'link':'pergunta'}</button></div>`:''}
+  $('sPost').innerHTML=`<div class="sbaixar"><h3 style="margin:18px 0 4px">Arte do Story ${si+1}</h3>
    <div class="ajustes"><b class="ajt">Ajustar a arte</b><span class="msg" style="margin:0"> · vale para todos os Stories desta sequência</span>
    <label>Fonte</label><div class="row" id="aFonte">${Object.entries(SFONTS).map(([k,v])=>`<button class="chip ${v[2]}" data-v="${k}" aria-pressed="${E.fonte===k}">${v[0]}</button>`).join('')}</div>
    <label>Estilo do texto</label><div class="row" id="aTipo">${[['simples','Simples'],['caixa','Caixa'],['contorno','Contorno']].map(([k,v])=>`<button class="chip" data-v="${k}" aria-pressed="${E.tipo===k}">${v}</button>`).join('')}</div>
@@ -926,14 +925,10 @@ function post(){
    <label for="aTam" class="rl"><span>Tamanho do texto</span><span id="aTamV">${E.tam}</span></label><input type="range" id="aTam" min="50" max="140" value="${E.tam}">
    <label for="aPos" class="rl"><span>Posição na tela</span><span id="aPosV">${E.pos}%</span></label><input type="range" id="aPos" min="10" max="85" value="${E.pos}">
    </div>
-   ${midias[c.id]&&midias[c.id].tipo==='video'?`<div class="row" style="margin-top:14px"><button class="btn" id="pVid">Gerar vídeo deste Story</button><button class="chip" id="pPng">Baixar só a arte</button></div><label class="sw"><input type="checkbox" id="pSom" checked> Manter o som do vídeo</label><p class="msg">O vídeo sai com o texto por cima, até ${Math.min(60,midias[c.id].dur||15)} segundos.</p><div class="bar" id="pBar" hidden><i></i></div><div id="pOut" hidden><video id="pOutV" controls playsinline style="width:100%;max-width:240px;border-radius:14px;margin-top:10px;display:block"></video><div class="row" style="margin-top:10px"><button class="btn" id="pSalvarV">Salvar o vídeo</button></div><p class="msg">Se não salvar, toque e segure o vídeo.</p></div>`:`<div class="row" style="margin-top:14px"><button class="btn" id="pPng">Baixar arte</button></div>`}
-   <div class="row" style="margin-top:8px"><label class="chip file">${midias[c.id]?'Trocar foto ou vídeo':'📷 Foto ou vídeo'}<input type="file" id="pFoto" accept="image/*,video/*"></label>${midias[c.id]?`<span class="mtag">${midiaTxt(c.id)}</span>`:''}</div>
+   ${midias[c.id]&&midias[c.id].tipo==='video'?`<div class="row" style="margin-top:14px"><button class="btn" id="pVid">Gerar vídeo do Story ${si+1}</button><button class="chip" id="pPng">Baixar só a arte do Story ${si+1}</button></div><label class="sw"><input type="checkbox" id="pSom" checked> Manter o som do vídeo</label><p class="msg">O vídeo sai com o texto por cima, até ${Math.min(60,midias[c.id].dur||15)} segundos.</p><div class="bar" id="pBar" hidden><i></i></div><div id="pOut" hidden><video id="pOutV" controls playsinline style="width:100%;max-width:240px;border-radius:14px;margin-top:10px;display:block"></video><div class="row" style="margin-top:10px"><button class="btn" id="pSalvarV">Salvar o vídeo</button></div><p class="msg">Se não salvar, toque e segure o vídeo.</p></div>`:`<div class="row" style="margin-top:14px"><button class="btn" id="pPng">Baixar Story ${si+1}</button></div>`}
    <p class="msg">A arte sai em 1080 × 1920 com o texto na tela. Se o botão não salvar, toque e segure a imagem.</p>
    <div class="row" style="margin-top:6px"><button class="chip" id="pRot">Copiar roteiro completo</button></div>
-   <p class="msg" id="pMsg"></p>`;
-  $('pAnt').onclick=()=>{si--;sync()};$('pProx').onclick=()=>{si++;sync()};
-  $('pCF').onclick=()=>copiar(c.fala,$('pMsg'));$('pCT').onclick=()=>copiar(c.texto,$('pMsg'));
-  if($('pCS'))$('pCS').onclick=()=>copiar(ad.pergunta,$('pMsg'));
+   <p class="msg" id="pMsg"></p></div>`;
   $('pPal').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;s.cor=b.dataset.c;agenda();post();desenhaPrev()};
   const setE=(k,v,re)=>{s.estilo=Object.assign(est(s),{[k]:v});agenda();if(re)post();desenhaPrev()};
   $('aFonte').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setE('fonte',b.dataset.v,1)};
@@ -942,7 +937,6 @@ function post(){
   $('aTxt').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setE('txt',b.dataset.c,1)};
   $('aTam').oninput=e=>{$('aTamV').textContent=e.target.value;setE('tam',+e.target.value,0)};
   $('aPos').oninput=e=>{$('aPosV').textContent=e.target.value+'%';setE('pos',+e.target.value,0)};
-  $('pFoto').onchange=e=>{$('pMsg').textContent='Carregando…';carregarMidia(e.target.files[0],c.id,ok=>{lista();post();desenhaPrev();if(!ok)$('pMsg').textContent='Não consegui abrir esse arquivo.'})};
   if($('pVid'))$('pVid').onclick=()=>gravarVideo(s,c);
   $('pRot').onclick=()=>copiar(s.cards.map((x,k)=>`STORY ${k+1}\nGrave: ${x.visual}\nFale: ${x.fala}\nTexto na tela: ${x.texto}${x.adesivo.tipo!=='nenhum'?'\nAdesivo: '+adesivoTxt(x.adesivo):''}`).join('\n\n'),$('pMsg'));
   $('pPng').onclick=baixarArte;
