@@ -93,7 +93,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
 .alt{margin-top:10px;padding:12px;border:1px dashed var(--acc);border-radius:12px}.alt p{margin:6px 0}
 .cont{font-size:14px;margin:0 0 4px;color:var(--mut)}
 .pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.pnav b{font-family:"Space Grotesk",sans-serif;text-align:center}
+.pnav b{font-family:"Space Grotesk",sans-serif;text-align:center;white-space:nowrap}.pnav .chip{min-width:56px;font-size:1.2em}
 .bigtxt{font:600 21px/1.35 Inter,sans-serif;margin:2px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.bigtxt.sm{font-size:18px}
 .stick{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed var(--line);background:var(--card)}
 .chip:disabled{opacity:.4}
@@ -391,7 +391,7 @@ Mais leveza"></textarea></div>
           <button class="chip" data-v="1" aria-pressed="true">Com caixa</button>
           <button class="chip" data-v="0" aria-pressed="false">Sem caixa (transparente)</button>
         </div><p class="msg" style="margin-top:4px">O gancho continua na caixa. Sem caixa, a lista fica em letra branca com sombra.</p></div>
-        <label class="sw" id="xSeta"><input type="checkbox" id="seta" checked> Mostrar "legenda 👇" pequenininho</label>
+        
         <label id="palL">Cor</label><div class="pal" id="pal"></div><p class="msg" id="palHint"></p>
         <label for="size" class="rl"><span>Tamanho do texto</span><span id="sizeV">56</span></label>
         <input type="range" id="size" min="30" max="90" value="56">
@@ -452,7 +452,7 @@ Mais leveza"></textarea></div>
   <div class="steps">
     <section class="step" id="q1">
       <h2><span class="n">1</span>Sobre o que são seus Stories?</h2>
-      <p class="sub">Responda 3 perguntas rápidas. Ou <button class="lnk" id="sEx">veja um exemplo pronto</button>.</p>
+      <p class="sub"><span id="sSub">Responda 3 perguntas rápidas.</span> Ou <button class="lnk" id="sEx">veja um exemplo com o seu tema</button> (não gasta IA).</p>
       <label for="sTema">Tema</label>
       <input type="text" id="sTema" placeholder="Ex.: como é uma sessão de terapia online" autocomplete="off">
       <p class="msg" style="margin-top:4px">O assunto principal destes Stories.</p>
@@ -472,6 +472,7 @@ Mais leveza"></textarea></div>
         <div class="row" id="sQtd"><button class="chip" data-v="3" aria-pressed="false">3</button><button class="chip" data-v="4" aria-pressed="true">4</button><button class="chip" data-v="5" aria-pressed="false">5</button></div>
       </details>
       <div class="row" style="margin-top:16px"><button class="btn" id="sGerar">Criar meus Stories</button></div>
+      <p class="msg" id="sOutros" hidden>Quer outros? Mude o tema (ou não) e toque de novo. Cada sequência fica em "Meus Stories salvos".</p>
       <p class="msg" id="sMsg"></p>
       <p class="msg uso" hidden></p>
       <div id="sHist" hidden><label for="sAbrir">Meus Stories salvos</label><select id="sAbrir"></select><p class="msg" style="margin-top:4px">Abra uma sequência que você já criou. Não gasta IA.</p></div>
@@ -557,10 +558,21 @@ const F={};
 F.legenda=(c,t,M,D)=>{drawMedia(c,t,M);const fs=Math.round(S.size*1.4);c.font=FONTS[S.font].replace('{s}',fs);const lines=wrap(c,D.gancho,W*0.8),lh=fs*1.18,bh=lines.length*lh,top=H*S.pos/100-bh/2;
   c.globalAlpha=ez.out(prog(t,0,.4));const used=block(c,lines,fs,lh,top,'center');
   if(S.seta.legenda!==false){c.font='500 '+Math.round(fs*0.62)+'px Lora, serif';c.textAlign='center';c.fillStyle='#fff';shadowText(c,1);c.fillText('legenda 👇',W/2,top+used+fs*0.25);shadowText(c,0)}c.globalAlpha=1};
-F.lista=(c,t,M,D)=>{drawMedia(c,t,M);const fs=Math.round(S.size*1.4);c.font=FONTS[S.font].replace('{s}',fs);const lines=wrap(c,D.gancho,W*0.8),lh=fs*1.18,top=H*S.pos/100-lines.length*lh/2;
-  const used=block(c,lines,fs,lh,top,'center');const items=D.itens.map((s,i)=>(i+1)+'. '+s);const room=H*0.94-(top+used+fs*0.3);let ifs=Math.round(fs*0.5),il=[];
-  for(;ifs>18;ifs-=2){c.font=FONTS[S.font].replace('{s}',ifs);il=[];for(const it of items)il.push(...wrap(c,it,W*0.8));if(il.length*ifs*1.25+ifs<room)break}
-  if(S.listBox)block(c,il,ifs,ifs*1.25,top+used+fs*0.3,'left');else{const sv=S.style;S.style='solta';c.fillStyle='#ffffff';shadowText(c,1);block(c,il,ifs,ifs*1.25,top+used+fs*0.3,'left');shadowText(c,0);S.style=sv}};
+F.lista=(c,t,M,D)=>{drawMedia(c,t,M);
+  const items=D.itens.map((s,i)=>[(i+1)+'.',String(s)]);let fs=Math.round(S.size*1.4),lines,lh,ifs,ilh,rows,listW,numW,hookH,listH,pad;
+  for(;fs>28;fs-=3){c.font=FONTS[S.font].replace('{s}',fs);lines=wrap(c,D.gancho,W*0.8);if(lines.length>4)continue;lh=fs*1.18;pad=fs*0.35;hookH=lines.length*lh+pad*1.2;
+    ifs=Math.round(fs*0.7);ilh=ifs*1.28;c.font=FONTS[S.font].replace('{s}',ifs);numW=Math.max(...items.map(x=>c.measureText(x[0]+' ').width),0);listW=W*0.8;
+    rows=[];for(const [n,s] of items){const w=wrap(c,s,listW-numW);w.forEach((l,k)=>rows.push([k?'':n,l]))}listH=rows.length*ilh+ifs*0.5;
+    if(hookH+fs*0.4+listH<=H*0.86)break}
+  const total=hookH+fs*0.4+listH;let top=H*S.pos/100-lines.length*lh/2;top=Math.max(H*0.05,Math.min(top,H*0.93-total));
+  c.font=FONTS[S.font].replace('{s}',fs);const used=block(c,lines,fs,lh,top,'center');
+  const lt=top+used+fs*0.4;c.font=FONTS[S.font].replace('{s}',ifs);const mw=Math.max(...rows.map(r=>numW+c.measureText(r[1]).width),0);const x0=(W-mw)/2,ipad=ifs*0.35;
+  if(S.listBox){if(S.style==='caixa'){c.fillStyle=S.box;c.fillRect(x0-ipad,lt-ipad*0.6,mw+ipad*2,rows.length*ilh+ipad*1.2)}c.fillStyle=S.style==='caixa'?inkFor(S.box):S.txtc}
+  else{const g=c.createLinearGradient(0,lt-ifs*2,0,lt+rows.length*ilh+ifs*2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.25,'rgba(0,0,0,.42)');g.addColorStop(.75,'rgba(0,0,0,.42)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,lt-ifs*2,W,rows.length*ilh+ifs*4);
+    c.fillStyle='#ffffff';c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=10;c.shadowOffsetY=2}
+  c.textAlign='left';c.textBaseline='top';const ink=c.fillStyle;
+  rows.forEach((r,k)=>{const y=lt+k*ilh+(ilh-ifs)/2;if(S.style==='contorno'&&S.listBox){c.lineJoin='round';c.lineWidth=ifs*0.16;c.strokeStyle='#000';if(r[0])c.strokeText(r[0],x0,y);c.strokeText(r[1],x0+numW,y)}c.fillStyle=ink;if(r[0])c.fillText(r[0],x0,y);c.fillText(r[1],x0+numW,y)});
+  c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0};
 F.cover=(c,t,M,D)=>{drawMedia(c,t,M);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(0,0,W,H);c.strokeStyle='#111';c.lineWidth=3;c.strokeRect(40,40,W-80,H-80);
   const at=handle().toUpperCase();c.fillStyle='#111';c.textAlign='center';c.textBaseline='top';c.font='700 34px Poppins, sans-serif';c.fillText(at,W/2,80);c.fillRect(120,132,W-240,3);
   const a=ez.out(prog(t,.3,.7));const top=Math.max(170,H*S.pos/100-260);const {s,l}=fit(c,D.titulo,'{s}px "DM Serif Display", serif',W-180,4,Math.round(S.size*3.2));
@@ -611,7 +623,7 @@ F.marker=(c,t,M,D)=>{drawMedia(c,t,M);c.fillStyle='rgba(0,0,0,.2)';c.fillRect(0,
 const FMTS=[['legenda','Gancho + legenda','Gancho na tela, conteúdo na legenda'],['lista','Lista na tela','Gancho e a lista inteira no vídeo'],['cover','Cover Story','Capa de revista com título gigante','Capa de Revista'],['headline','Headline Wall','Cartões de manchete entrando um a um','Mural de Manchetes'],['scene','Scene Text','Palavra-chave gigante em parede de texto','Palavra Gigante'],['blackout','Blackout','Tela escurece e a frase brilha em dourado','Apagão Dourado'],['frame','Frame Break','Vídeo em cartão que volta à tela cheia','Cartão Moldura'],['beforeafter','Before and After','Antes, flash e o depois com ✔','Antes e Depois'],['paper','Paper Cut','Recortes de papel e letras de jornal','Recorte de Jornal'],['marker','Air Marker','Marcador desenhado em volta da palavra','Marca-texto no Ar']];
 
 function render(c,t,M){const D=content();F[S.fmt](c,t,M,D);
-  if(!['lista','legenda','frame'].includes(S.fmt)&&S.seta[S.fmt]){c.save();c.globalAlpha=ez.out(prog(t,.6,.5));c.font='500 40px Lora, serif';c.textAlign='center';c.textBaseline='bottom';c.fillStyle='#fff';shadowText(c,1);c.fillText('legenda 👇',W/2,H-(S.mark?90:60));shadowText(c,0);c.restore()}
+  if(!['lista','legenda','frame'].includes(S.fmt)){c.save();c.globalAlpha=ez.out(prog(t,.6,.5));c.font='500 40px Lora, serif';c.textAlign='center';c.textBaseline='bottom';c.fillStyle='#fff';shadowText(c,1);c.fillText('legenda 👇',W/2,H-(S.mark?90:60));shadowText(c,0);c.restore()}
   if(S.mark){c.font='500 26px Inter, sans-serif';c.textAlign='center';c.textBaseline='bottom';c.fillStyle='rgba(255,255,255,.8)';shadowText(c,1);c.fillText('feito com Motor de Studio IA',W/2,H-36);shadowText(c,0)}}
 
 // vitrine de estilos com demonstração animada
@@ -623,13 +635,12 @@ let lastThumb=0;function drawThumbs(now){if(now-lastThumb<90)return;lastThumb=no
   for(const th of thumbs){if(!th.vis)continue;S.fmt=th.id;try{F[th.id](th.c,t,null,DEMO)}catch(e){}}S.fmt=save;S.mark=saveMark}
 
 function fields(){const f=S.fmt;$('xItems').hidden=!['lista','headline','beforeafter'].includes(f);$('xWord').hidden=!['scene','paper','marker','frame'].includes(f);$('xCover').hidden=f!=='cover';$('xBA').hidden=f!=='beforeafter';
-  $('xFont').hidden=!['legenda','lista','frame'].includes(f);$('xListBox').hidden=f!=='lista';$('xSeta').hidden=f==='lista';$('seta').checked=!!S.seta[f];if(window.drawPal)drawPal()}
+  $('xFont').hidden=!['legenda','lista','frame'].includes(f);$('xListBox').hidden=f!=='lista';if(window.drawPal)drawPal()}
 fields();
 
 function group(id,key,after){$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S[key]=b.dataset.v;for(const c of $(id).querySelectorAll('[data-v]'))c.setAttribute('aria-pressed',c===b);after&&after()})}
 group('font','font');group('style','style',()=>drawPal());
-$('listBox').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.listBox=b.dataset.v==='1';for(const c of $('listBox').querySelectorAll('[data-v]'))c.setAttribute('aria-pressed',c===b)});
-$('seta').onchange=e=>{S.seta[S.fmt]=e.target.checked};window.drawPal=drawPal;
+$('listBox').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.listBox=b.dataset.v==='1';for(const c of $('listBox').querySelectorAll('[data-v]'))c.setAttribute('aria-pressed',c===b)});window.drawPal=drawPal;
 const PAL=['#ffffff','#111111','#F5D33B','#F2DE9E','#FF7A1A','#E94F37','#D62F7B','#6D28D9','#2563EB','#1E9E5A'];
 function palKey(){return ['legenda','lista','frame'].includes(S.fmt)?(S.style==='caixa'?'box':'txtc'):'acc'}
 function drawPal(){const k=palKey(),cur=S[k].toLowerCase();$('palL').textContent=k==='box'?'Cor da caixa':k==='txtc'?'Cor do texto':'Cor de destaque';
@@ -869,7 +880,11 @@ const REGRAS='Regras: uma ideia por Story. Português do Brasil falado, frases c
 const LOGICA='Lógica: responder = situação conhecida → escolha simples → pergunta específica → combinar retorno. aprender = dúvida concreta → detalhe visual → demonstração → pergunta de aplicação. comprar = situação do cliente → demonstração → oferta → convite com destino claro.';
 function norm(c){if(!c||typeof c!=='object')return null;const s=(v,m)=>String(v??'').trim().slice(0,m);const a=c.adesivo&&typeof c.adesivo==='object'?c.adesivo:{};let tipo=s(a.tipo,20).toLowerCase();if(!TIPOS[tipo])tipo='nenhum';const ops=Array.isArray(a.opcoes)?a.opcoes.map(o=>s(o,40)).filter(Boolean).slice(0,4):[];const o=story(s(c.funcao,60),s(c.visual,300),s(c.fala,500),s(c.texto,140),{tipo,pergunta:s(a.pergunta,120),opcoes:ops});return o.fala||o.texto?o:null}
 const FORMATO='{"funcao":"","visual":"o que filmar","fala":"o que falar","texto":"texto curto na tela","adesivo":{"tipo":"nenhum|enquete|caixinha|quiz|link","pergunta":"","opcoes":[]}}';
-function ctx(b){let t=`Tema: ${b.tema}. Objetivo do final: ${{ouvir:'responder',ensinar:'aprender algo',vender:'chamar para comprar'}[b.objetivo]}. Vai aparecer na câmera: ${b.aparecer?'sim':'não'}. Material: ${b.material||'nenhum'}. Quantidade: ${b.qtd} Stories.`;if(b.objetivo==='vender')t+=` Chamada aprovada para o último Story: "${b.chamada||'(não informada)'}".`;if(b.origem)t+=` CONTINUAÇÃO: na sequência anterior o público respondeu (anônimo): "${b.origem.resposta}". Stories anteriores: ${b.origem.resumo}. O primeiro Story entrega o retorno prometido, abrindo com a cena pedida já acontecendo.`;return t}
+function perfilMotor(){const o={};try{const p=JSON.parse(localStorage.getItem('msia-perfil')||'{}');o.nicho=p.nicho||'';o.pub=p.pub||'';o.vende=p.vende||''}catch(e){}
+  try{const g=k=>localStorage.getItem('roteiroVox.gen.'+k)||'';const n=g('gNicho')==='outro'?g('gNichoOutro'):g('gNicho');if(!o.nicho)o.nicho=n;if(!o.pub)o.pub=g('gPublico');if(!o.vende)o.vende=g('gVende');o.tema=g('gTema')}catch(e){}return o}
+function preencheStories(){const o=perfilMotor();if(!$('sTema').value.trim()&&o.tema)$('sTema').value=o.tema;
+  const tem=[o.nicho,o.pub,o.vende].filter(Boolean).length;$('sSub').textContent=tem||o.tema?'Já trouxe o que você contou no Roteiro e no Reels. Confira, mude o que quiser e crie.':'Responda 3 perguntas rápidas.'}
+function ctx(b){const pf=perfilMotor();let t=(pf.nicho?`Nicho: ${pf.nicho}. `:'')+(pf.pub?`Público: ${pf.pub}. `:'')+(pf.vende?`O que vende ou ensina: ${pf.vende}. `:'')+`Tema: ${b.tema}. Objetivo do final: ${{ouvir:'responder',ensinar:'aprender algo',vender:'chamar para comprar'}[b.objetivo]}. Vai aparecer na câmera: ${b.aparecer?'sim':'não'}. Material: ${b.material||'nenhum'}. Quantidade: ${b.qtd} Stories.`;if(b.objetivo==='vender')t+=` Chamada aprovada para o último Story: "${b.chamada||'(não informada)'}".`;if(b.origem)t+=` CONTINUAÇÃO: na sequência anterior o público respondeu (anônimo): "${b.origem.resposta}". Stories anteriores: ${b.origem.resumo}. O primeiro Story entrega o retorno prometido, abrindo com a cena pedida já acontecendo.`;return t}
 async function iaSequencia(b){const r=await sample.json(`Você cria sequências de Instagram Stories.\n${ctx(b)}\n${LOGICA}\n${REGRAS}\nResponda só com JSON: {"stories":[${FORMATO}]} com exatamente ${b.qtd} itens.`,{cache:false});const c=(r&&Array.isArray(r.stories)?r.stories:[]).map(norm).filter(Boolean);if(c.length<3)throw{code:'invalid_json'};return c.slice(0,6)}
 async function iaRefazer(s,i){const lista=s.cards.map((c,k)=>`${k+1}. ${c.fala}`).join('\n');const r=await sample.json(`Você cria sequências de Instagram Stories.\n${ctx(s)}\nSequência atual:\n${lista}\n${REGRAS}\nReescreva APENAS o Story ${i+1} com uma alternativa diferente, mesma função. Responda só com JSON: ${FORMATO}`,{cache:false,modelTier:'quick'});const c=norm(r);if(!c)throw{code:'invalid_json'};return c}
 function refazerModelo(s,i){const c=s.cards[i];const alt=[`Vou ser direta: ${c.texto||c.fala}`,`Pensa comigo: ${c.fala.charAt(0).toLowerCase()+c.fala.slice(1)}`,`Rapidinho: ${c.fala}`];refazerModelo.n=((refazerModelo.n||0)+1)%3;const n=clone(c);n.id=uid();n.fala=alt[refazerModelo.n];n.visual=s.aparecer?(/câmera/.test(c.visual)?'Mostrar o detalhe de perto, sem falar para a câmera.':'Você falando para a câmera, plano fechado.'):'Close nas mãos ou no produto, com narração.';return n}
@@ -885,16 +900,17 @@ async function criar(b,btn,msg){
   DB.seqs.unshift(s);DB.seqs=DB.seqs.slice(0,30);DB.atual=s.id;si=0;salvarJa();
   btn.disabled=false;btn.textContent=txt;
   if(!msg.textContent)msg.textContent=modo==='ia'?'Pronto: criado com IA.':'Pronto: criado com os modelos (sem IA).';
-  tudo();$('q2').scrollIntoView({behavior:'smooth'});
+  tudo();$('q2').scrollIntoView({behavior:'smooth'});$('sGerar').textContent='Criar outros Stories';$('sOutros').hidden=false;
 }
 $('sGerar').onclick=()=>{const tema=$('sTema').value.trim();if(!tema){$('sMsg').className='msg err';$('sMsg').textContent='Escreva o tema primeiro.';return}
   if(F.obj==='vender'&&!$('sChamada').value.trim()){$('sMsg').className='msg err';$('sMsg').textContent='Diga como a pessoa te chama (ex.: WhatsApp com a palavra VÍDEO).';return}
   criar({tema,objetivo:F.obj,aparecer:F.apar,qtd:F.qtd,material:$('sMat').value.trim(),chamada:$('sChamada').value.trim(),origem:null},$('sGerar'),$('sMsg'))};
-$('sEx').onclick=()=>{const s=exemplo();DB.seqs.unshift(s);DB.atual=s.id;si=0;salvarJa();$('sTema').value=s.tema;$('sMat').value=s.material;$('sChamada').value=s.chamada;$('sChamada2').value=s.chamada;F.obj='ouvir';marca('sObj','ouvir');$('sVenda').hidden=true;$('sMsg').className='msg';$('sMsg').textContent='';tudo();$('q2').scrollIntoView({behavior:'smooth'})};
+$('sEx').onclick=()=>{const tema=$('sTema').value.trim();if(tema){const b={tema,objetivo:F.obj,aparecer:F.apar,qtd:F.qtd,material:$('sMat').value.trim(),chamada:$('sChamada').value.trim(),origem:null};const s=Object.assign({id:uid(),criado:new Date().toISOString(),cor:'#111111',modo:'modelo'},b,{cards:modeloSequencia(b)});DB.seqs.unshift(s);DB.seqs=DB.seqs.slice(0,30);DB.atual=s.id;si=0;salvarJa();$('sMsg').className='msg';$('sMsg').textContent='Exemplo com o seu tema, feito com os modelos prontos (sem IA). Para uma versão escrita pela IA, toque em Criar meus Stories.';tudo();$('q2').scrollIntoView({behavior:'smooth'});return}const s=exemplo();DB.seqs.unshift(s);DB.atual=s.id;si=0;salvarJa();$('sTema').value=s.tema;$('sMat').value=s.material;$('sChamada').value=s.chamada;$('sChamada2').value=s.chamada;F.obj='ouvir';marca('sObj','ouvir');$('sVenda').hidden=true;$('sMsg').className='msg';$('sMsg').textContent='';tudo();$('q2').scrollIntoView({behavior:'smooth'})};
 $('sCont').onclick=()=>{const s=atual();const r=$('sResp').value.trim();const m=$('sMsg2');m.className='msg err';
   if(!s){m.textContent='Crie ou abra uma sequência primeiro.';return}if(!r){m.textContent='Cole a resposta que você recebeu.';return}
   if(F.obj2==='vender'&&!$('sChamada2').value.trim()){m.textContent='Diga como a pessoa te chama.';return}
   criar({tema:s.tema,objetivo:F.obj2,aparecer:s.aparecer,qtd:Math.max(4,s.qtd),material:s.material,chamada:$('sChamada2').value.trim(),origem:{resposta:r,seqId:s.id,tituloAnterior:s.tema,resumo:s.cards.map((c,i)=>`${i+1}) ${c.fala}`).join(' | ').slice(0,1200)}},$('sCont'),m)};
+preencheStories();window.addEventListener('storage',e=>{if(e.key&&(e.key.startsWith('roteiroVox.gen.')||e.key==='msia-perfil'))preencheStories()});window.addEventListener('focus',preencheStories);
 $('sAbrir').onchange=e=>{DB.atual=e.target.value;si=0;gravar();tudo()};
 
 /* ----- lista de Stories (passo 2) ----- */
@@ -910,7 +926,7 @@ function lista(){
   const o=s.origem?`<p class="cont">Continuação da resposta “${esc(s.origem.resposta)}” · <button class="lnk" data-orig="${esc(s.origem.seqId)}">ver sequência de origem</button></p>`:'';
   const op=c.adesivo.tipo==='enquete'||c.adesivo.tipo==='quiz';
   $('sLista').innerHTML=o+`<div class="sc on" data-i="${i}">
-   <div class="pnav"><button class="chip" data-a="ant" ${i===0?'disabled':''}>← Anterior</button><b>Story ${i+1} de ${n}</b><button class="chip" data-a="prox" ${i===n-1?'disabled':''}>Próximo →</button></div>
+   <div class="pnav"><button class="chip" data-a="ant" aria-label="Story anterior" ${i===0?'disabled':''}>←</button><b>Story ${i+1} de ${n}</b><button class="chip" data-a="prox" aria-label="Próximo Story" ${i===n-1?'disabled':''}>→</button></div>
    <div class="row sdots">${s.cards.map((x,k)=>`<button class="chip" data-a="ir" data-n="${k}" aria-pressed="${k===i}" aria-label="Ir para o Story ${k+1}">${k+1}</button>`).join('')}<button class="chip" id="sAdd" aria-label="Adicionar Story">+ Story</button></div>
    ${c.funcao?`<p class="msg" style="margin:6px 0 0">${esc(c.funcao)}</p>`:''}
    <div class="lab">🎥 O que gravar</div><textarea data-f="visual" rows="2" placeholder="Ex.: você sentada no consultório, olhando para a câmera">${esc(c.visual)}</textarea>
@@ -1056,7 +1072,7 @@ async function gravarVideo(s,card){
 tudo();
 
 /* ----- abas Reels / Stories ----- */
-function aba(v){$('tabReels').hidden=v!=='reels';$('tabStories').hidden=v!=='stories';document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===v?'true':'false'));try{localStorage.setItem('ssia-aba',v)}catch(e){};if(v==='stories')desenhaPrev()}
+function aba(v){$('tabReels').hidden=v!=='reels';$('tabStories').hidden=v!=='stories';document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===v?'true':'false'));try{localStorage.setItem('ssia-aba',v)}catch(e){};if(v==='stories'){desenhaPrev();try{preencheStories()}catch(e){}}}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){aba(b.dataset.tab);window.scrollTo(0,0)}});
 let ab='reels';try{ab=localStorage.getItem('ssia-aba')||'reels'}catch(e){}aba(ab);
 }
