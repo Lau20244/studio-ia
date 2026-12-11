@@ -102,7 +102,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
 .smodal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 .smodal .box{background:var(--bg);color:var(--ink);border-radius:16px;padding:14px;max-width:380px;width:100%;max-height:92vh;overflow:auto}.smodal img{width:100%;border-radius:10px}
 @media(max-width:480px){.top{flex-wrap:wrap}.top .tag{display:none}.tabs{margin-left:0;width:100%}.tabs button{flex:1}}
-.sdots{margin:8px 0 2px;gap:6px}.sdots .chip{min-width:40px}.sbaixar{border-top:1px solid var(--line,#333);margin-top:18px}
+.passo-ad{margin-top:14px;border:1px dashed rgba(255,255,255,.35);border-radius:14px;padding:12px 14px}.passo-ad ol{margin:6px 0 10px 18px;padding:0;line-height:1.6}.sdots{margin:8px 0 2px;gap:6px}.sdots .chip{min-width:40px}.sbaixar{border-top:1px solid var(--line,#333);margin-top:18px}
 </style>
 <style>
 /* ================= VISUAL CINEMATOGRÁFICO (família RoteiroVox) ================= */
@@ -197,6 +197,7 @@ async function chamar(prompt,querJson,opts){
   if(r.status===429)throw erro('rate_limited','Você usou os '+(d.limite||'')+' usos de IA do seu plano neste mês. No dia 1º libera de novo.');
   if(r.status===403)throw erro('assinatura','Sua assinatura não está ativa.');
   if(!r.ok)throw erro('ia','A IA não respondeu agora. Tente de novo em instantes.');
+  if(d.usados!=null&&d.limite){try{document.querySelectorAll('.uso').forEach(el=>{const f=d.limite-d.usados;el.hidden=false;el.textContent='Você usou '+d.usados+' de '+d.limite+' usos de IA este mês.'+(f<=Math.ceil(d.limite*0.1)?' Restam só '+f+'. No dia 1º renova.':'')})}catch(e){}}
   return d.texto||'';
 }
 const sample=async function(prompt,opts){const text=await chamar(prompt,false,opts);if(opts&&opts.onText)try{opts.onText({text})}catch(e){}return {text}};
@@ -324,11 +325,17 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
   <div class="steps">
     <section class="step" id="p1">
       <h2><span class="n">1</span>Seu perfil</h2>
-      <p class="sub">Preencha o @ e o nicho: os 10 ganchos aparecem sozinhos no passo 2.</p>
+      <p class="sub">Quanto mais você contar, mais os ganchos combinam com você. Os 10 ganchos aparecem no passo 2.</p>
       <label for="at">Seu @</label>
       <input type="text" id="at" placeholder="@seuperfil" autocomplete="off">
       <label for="nicho">Seu nicho</label>
-      <input type="text" id="nicho" placeholder="Ex.: IA para negócios, confeitaria caseira" autocomplete="off">
+      <input type="text" id="nicho" placeholder="Ex.: psicóloga, confeitaria caseira, dentista" autocomplete="off">
+      <label for="pub">Para quem é</label>
+      <input type="text" id="pub" placeholder="Ex.: mulheres que se cobram demais e vivem cansadas" autocomplete="off">
+      <p class="msg" style="margin-top:4px">Quem você quer que assista.</p>
+      <label for="vende">O que você vende ou ensina</label>
+      <input type="text" id="vende" placeholder="Ex.: terapia online, curso de bolos no pote" autocomplete="off">
+      <p class="msg" style="margin-top:4px">Seu serviço, curso ou produto.</p>
       <label for="lang">Idioma</label>
       <select id="lang">
         <option>Português (Brasil)</option><option>Português (Portugal)</option><option>Espanhol</option><option>Inglês</option><option>Francês</option><option>Italiano</option>
@@ -337,20 +344,26 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
 
     <section class="step" id="p2">
       <h2><span class="n">2</span>Escolha o seu gancho</h2>
-      <p class="sub">10 ganchos no método: número, promessa concreta e curiosidade. Toque em um para ver na prévia.</p>
+      <p class="sub">10 ganchos de jeitos diferentes: com número, pergunta, dor, contrário ao senso comum e história. Toque em um para ver na prévia.</p>
       <button class="btn" id="gen">Gerar 10 ganchos</button>
       <p class="msg" id="genMsg"></p>
+      <p class="msg uso" hidden></p>
       <div class="hooks" id="hooks"></div>
       <div class="edit">
         <label for="txt">Texto na tela</label>
         <textarea id="txt" placeholder="Escreva seu gancho ou gere acima"></textarea>
         <p class="msg">Use MAIÚSCULAS para destacar palavras e Enter para quebrar a linha.</p>
-        <div id="xItems"><label for="items">Itens da lista (um por linha)</label><textarea id="items" rows="5"></textarea></div>
-        <div id="xWord"><label for="word">Palavra-chave</label><input type="text" id="word" autocomplete="off"></div>
-        <div id="xCover"><label for="title">Título da capa</label><input type="text" id="title" autocomplete="off">
-          <label for="kick">Chamadas da capa (uma por linha, até 2)</label><textarea id="kick" rows="2"></textarea></div>
-        <div id="xBA"><label for="before">Antes</label><input type="text" id="before" autocomplete="off">
-          <label for="after">Depois</label><input type="text" id="after" autocomplete="off"></div>
+        <div id="xItems"><label for="items">Itens da lista (um por linha)</label><textarea id="items" rows="5" placeholder="Ex.:
+Você pede desculpa por tudo
+Descansar te dá culpa
+Nunca acha que fez o suficiente"></textarea></div>
+        <div id="xWord"><label for="word">Palavra-chave</label><input type="text" id="word" placeholder="Ex.: CULPA" autocomplete="off"></div>
+        <div id="xCover"><label for="title">Título da capa</label><input type="text" id="title" placeholder="Ex.: Pare de se cobrar tanto" autocomplete="off">
+          <label for="kick">Chamadas da capa (uma por linha, até 2)</label><textarea id="kick" rows="2" placeholder="Ex.:
+Sem culpa
+Mais leveza"></textarea></div>
+        <div id="xBA"><label for="before">Antes</label><input type="text" id="before" placeholder="Ex.: Cansada e se cobrando o tempo todo" autocomplete="off">
+          <label for="after">Depois</label><input type="text" id="after" placeholder="Ex.: Descansa sem culpa e vive mais leve" autocomplete="off"></div>
       </div>
     </section>
 
@@ -373,6 +386,12 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
         </div>
         
         </div>
+        <div id="xListBox" hidden><label>A lista</label>
+        <div class="row" id="listBox">
+          <button class="chip" data-v="1" aria-pressed="true">Com caixa</button>
+          <button class="chip" data-v="0" aria-pressed="false">Sem caixa (transparente)</button>
+        </div><p class="msg" style="margin-top:4px">O gancho continua na caixa. Sem caixa, a lista fica em letra branca com sombra.</p></div>
+        <label class="sw" id="xSeta"><input type="checkbox" id="seta" checked> Mostrar "legenda 👇" pequenininho</label>
         <label id="palL">Cor</label><div class="pal" id="pal"></div><p class="msg" id="palHint"></p>
         <label for="size" class="rl"><span>Tamanho do texto</span><span id="sizeV">56</span></label>
         <input type="range" id="size" min="30" max="90" value="56">
@@ -386,7 +405,7 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
       <p class="sub">Um vídeo real e natural: você no dia a dia, trabalhando, uma paisagem. Escolha a duração abaixo: de 10 segundos até o vídeo inteiro. Também funciona com foto.</p>
       <label class="file btn ghost" for="media" style="margin:0">Enviar vídeo ou foto<input type="file" id="media" accept="video/*,image/*"></label>
       <div class="row" style="gap:16px;margin-top:12px"><div style="flex:1 1 180px"><label for="dur" style="margin-top:0">Duração do reel</label><select id="dur"><option value="10" selected>10 segundos</option><option value="15">15 segundos</option><option value="20">20 segundos</option><option value="25">25 segundos</option><option value="30">30 segundos</option><option value="35">35 segundos</option><option value="40">40 segundos</option><option value="45">45 segundos</option><option value="50">50 segundos</option><option value="55">55 segundos</option><option value="60">60 segundos</option></select></div><div style="flex:1 1 180px"><label for="q" style="margin-top:0">Qualidade do arquivo</label><select id="q"><option value="3.5">Normal (para postar)</option><option value="1.8">Leve (para enviar no WhatsApp)</option></select></div></div>
-      <label class="sw" id="soundRow" hidden><input type="checkbox" id="sound" checked> Manter o som do vídeo</label>
+      <label class="sw" id="soundRow" style="opacity:.5"><input type="checkbox" id="sound" checked disabled> Manter o som do vídeo <small id="soundHint">(suba um vídeo para escolher)</small></label>
       <p class="msg" id="mediaMsg">Nenhum arquivo ainda. Enquanto isso, a prévia usa uma cena de demonstração.</p>
     </section>
 
@@ -398,6 +417,7 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
       <p class="msg" id="capConta" style="margin-top:6px">0 / 2.200 caracteres</p>
       <div class="row" style="margin-top:10px"><button class="chip" id="copy">Copiar legenda</button></div>
       <p class="msg" id="capMsg"></p>
+      <p class="msg uso" hidden></p>
     </section>
 
     <section class="step out" id="p6">
@@ -427,14 +447,15 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
 <main class="wrap">
   <aside class="preview" aria-label="Prévia do Story">
     <div class="phone"><canvas id="scv" width="1080" height="1920"></canvas></div>
-    <p class="pnote" id="snote">Prévia do Story 1. O adesivo pontilhado é só um lembrete: coloque-o no Instagram.</p>
+    <p class="pnote" id="snote">Prévia do Story 1. O quadrado pontilhado mostra onde pôr o adesivo no Instagram. Ele não sai na arte.</p>
   </aside>
   <div class="steps">
     <section class="step" id="q1">
       <h2><span class="n">1</span>Sobre o que são seus Stories?</h2>
       <p class="sub">Responda 3 perguntas rápidas. Ou <button class="lnk" id="sEx">veja um exemplo pronto</button>.</p>
       <label for="sTema">Tema</label>
-      <input type="text" id="sTema" placeholder="Ex.: vendedora criada com IA para lojas" autocomplete="off">
+      <input type="text" id="sTema" placeholder="Ex.: como é uma sessão de terapia online" autocomplete="off">
+      <p class="msg" style="margin-top:4px">O assunto principal destes Stories.</p>
       <label>O que você quer que o público faça no final?</label>
       <div class="row" id="sObj">
         <button class="chip" data-v="ouvir" aria-pressed="true">Responder</button>
@@ -445,14 +466,15 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
       <label>Você vai aparecer na câmera?</label>
       <div class="row" id="sApar"><button class="chip" data-v="1" aria-pressed="true">Sim</button><button class="chip" data-v="0" aria-pressed="false">Não, só mãos, tela ou produto</button></div>
       <details class="more"><summary>Mais opções</summary>
-        <label for="sMat">Tem algum material? (vídeo, foto, fala de um Reel)</label>
-        <textarea id="sMat" rows="2" placeholder="Ex.: trecho da influenciadora virtual na loja de pijamas"></textarea>
+        <label for="sMat">Sobre o que você quer falar nos Stories? (opcional)</label>
+        <textarea id="sMat" rows="2" placeholder="Ex.: mostrar os bastidores do meu atendimento e chamar para a consulta"></textarea>
         <label>Quantos Stories?</label>
         <div class="row" id="sQtd"><button class="chip" data-v="3" aria-pressed="false">3</button><button class="chip" data-v="4" aria-pressed="true">4</button><button class="chip" data-v="5" aria-pressed="false">5</button></div>
       </details>
       <div class="row" style="margin-top:16px"><button class="btn" id="sGerar">Criar meus Stories</button></div>
       <p class="msg" id="sMsg"></p>
-      <div id="sHist" hidden><label for="sAbrir">Abrir uma sequência salva</label><select id="sAbrir"></select></div>
+      <p class="msg uso" hidden></p>
+      <div id="sHist" hidden><label for="sAbrir">Meus Stories salvos</label><select id="sAbrir"></select><p class="msg" style="margin-top:4px">Abra uma sequência que você já criou. Não gasta IA.</p></div>
     </section>
 
     <section class="step" id="q2">
@@ -492,7 +514,7 @@ const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>n
 const W=1080,H=1920,cv=$('cv'),ctx=cv.getContext('2d');
 const FONTS={classica:'500 {s}px Lora, serif',elegante:'italic 600 {s}px "Playfair Display", serif',moderna:'800 {s}px Montserrat, sans-serif',forte:'{s}px Anton, sans-serif'};
 const YEL='#F5D33B',CREAM='#F7F1E3',GOLD='#F2DE9E';
-const S={fmt:'legenda',font:'classica',style:'caixa',box:'#ffffff',txtc:'#ffffff',acc:'#F5D33B',dur:10,size:56,pos:36,hooks:[],media:null,mark:true,recording:false,blob:null,ext:'mp4'};
+const S={listBox:true,seta:{legenda:true,frame:true},fmt:'legenda',font:'classica',style:'caixa',box:'#ffffff',txtc:'#ffffff',acc:'#F5D33B',dur:10,size:56,pos:36,hooks:[],media:null,mark:true,recording:false,blob:null,ext:'mp4'};
 const DEMO={gancho:'7 erros que TRAVAM o seu perfil (o 3º quase todo mundo comete)',palavra:'TRAVAM',itens:['Bio sem promessa clara','Gancho fraco no 1º segundo','Postar sem chamada para seguir','Mudar de assunto todo dia','Legenda sem conteúdo','Copiar trend sem adaptar','Desistir antes do 30º post'],titulo:'O perfil que ninguém segue',chamadas:['7 erros','o 3º é o pior'],antes:'Posta todo dia e ninguém segue',depois:'Gancho certo, seguidores novos'};
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -534,11 +556,11 @@ function shadowText(c,on){c.shadowColor=on?'rgba(0,0,0,.65)':'transparent';c.sha
 const F={};
 F.legenda=(c,t,M,D)=>{drawMedia(c,t,M);const fs=Math.round(S.size*1.4);c.font=FONTS[S.font].replace('{s}',fs);const lines=wrap(c,D.gancho,W*0.8),lh=fs*1.18,bh=lines.length*lh,top=H*S.pos/100-bh/2;
   c.globalAlpha=ez.out(prog(t,0,.4));const used=block(c,lines,fs,lh,top,'center');
-  c.font='500 '+Math.round(fs*0.62)+'px Lora, serif';c.textAlign='center';c.fillStyle='#fff';shadowText(c,1);c.fillText('legenda 👇',W/2,top+used+fs*0.25);shadowText(c,0);c.globalAlpha=1};
+  if(S.seta.legenda!==false){c.font='500 '+Math.round(fs*0.62)+'px Lora, serif';c.textAlign='center';c.fillStyle='#fff';shadowText(c,1);c.fillText('legenda 👇',W/2,top+used+fs*0.25);shadowText(c,0)}c.globalAlpha=1};
 F.lista=(c,t,M,D)=>{drawMedia(c,t,M);const fs=Math.round(S.size*1.4);c.font=FONTS[S.font].replace('{s}',fs);const lines=wrap(c,D.gancho,W*0.8),lh=fs*1.18,top=H*S.pos/100-lines.length*lh/2;
   const used=block(c,lines,fs,lh,top,'center');const items=D.itens.map((s,i)=>(i+1)+'. '+s);const room=H*0.94-(top+used+fs*0.3);let ifs=Math.round(fs*0.5),il=[];
   for(;ifs>18;ifs-=2){c.font=FONTS[S.font].replace('{s}',ifs);il=[];for(const it of items)il.push(...wrap(c,it,W*0.8));if(il.length*ifs*1.25+ifs<room)break}
-  block(c,il,ifs,ifs*1.25,top+used+fs*0.3,'left')};
+  if(S.listBox)block(c,il,ifs,ifs*1.25,top+used+fs*0.3,'left');else{const sv=S.style;S.style='solta';c.fillStyle='#ffffff';shadowText(c,1);block(c,il,ifs,ifs*1.25,top+used+fs*0.3,'left');shadowText(c,0);S.style=sv}};
 F.cover=(c,t,M,D)=>{drawMedia(c,t,M);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(0,0,W,H);c.strokeStyle='#111';c.lineWidth=3;c.strokeRect(40,40,W-80,H-80);
   const at=handle().toUpperCase();c.fillStyle='#111';c.textAlign='center';c.textBaseline='top';c.font='700 34px Poppins, sans-serif';c.fillText(at,W/2,80);c.fillRect(120,132,W-240,3);
   const a=ez.out(prog(t,.3,.7));const top=Math.max(170,H*S.pos/100-260);const {s,l}=fit(c,D.titulo,'{s}px "DM Serif Display", serif',W-180,4,Math.round(S.size*3.2));
@@ -564,7 +586,7 @@ F.frame=(c,t,M,D)=>{c.fillStyle='#121212';c.fillRect(0,0,W,H);const k=ez.expo(pr
     const wd=D.palavra;c.font='800 54px Montserrat, sans-serif';const tw=c.measureText(wd).width;const p=ez.back(prog(t,1.4,.5));if(p){c.globalAlpha=(1-k)*clamp(p);c.fillStyle=S.acc;rr(c,W/2-tw/2-24,y-90,tw+48,70,35);c.fill();c.fillStyle='#111';c.fillText(wd,W/2,y-82)}c.globalAlpha=1}
   if(k>0){c.globalAlpha=k;F.legendaText(c,D)}c.globalAlpha=1};
 F.legendaText=(c,D)=>{const fs=Math.round(S.size*1.4);c.font=FONTS[S.font].replace('{s}',fs);const lines=wrap(c,D.gancho,W*0.8),lh=fs*1.18,top=H*S.pos/100-lines.length*lh/2;const used=block(c,lines,fs,lh,top,'center');
-  c.font='500 '+Math.round(fs*0.62)+'px Lora, serif';c.textAlign='center';c.fillStyle='#fff';shadowText(c,1);c.fillText('legenda 👇',W/2,top+used+fs*0.25);shadowText(c,0)};
+  if(S.seta.frame!==false){c.font='500 '+Math.round(fs*0.62)+'px Lora, serif';c.textAlign='center';c.fillStyle='#fff';shadowText(c,1);c.fillText('legenda 👇',W/2,top+used+fs*0.25);shadowText(c,0)}};
 F.beforeafter=(c,t,M,D)=>{drawMedia(c,t,M);const after=t>=4;c.fillStyle='rgba(0,0,0,.25)';c.fillRect(0,0,W,H);const top=Math.max(140,H*S.pos/100-200);
   const pill=(txt,col,y,p)=>{c.globalAlpha=clamp(p);c.font='800 46px Montserrat, sans-serif';const tw=c.measureText(txt).width;c.fillStyle=col;rr(c,W/2-tw/2-36,y,tw+72,78,39);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='top';c.fillText(txt,W/2,y+16);c.globalAlpha=1};
   const card=(txt,y,p)=>{const f=fit(c,txt,'700 {s}px Poppins, sans-serif',800,3,58);const ch=f.l.length*f.s*1.2+48;c.globalAlpha=clamp(p);c.fillStyle='#fff';rr(c,100,y,W-200,ch,22);c.fill();c.fillStyle='#111';c.textAlign='center';c.textBaseline='top';f.l.forEach((ln,i)=>c.fillText(ln,W/2,y+24+i*f.s*1.2));c.globalAlpha=1;return ch};
@@ -589,6 +611,7 @@ F.marker=(c,t,M,D)=>{drawMedia(c,t,M);c.fillStyle='rgba(0,0,0,.2)';c.fillRect(0,
 const FMTS=[['legenda','Gancho + legenda','Gancho na tela, conteúdo na legenda'],['lista','Lista na tela','Gancho e a lista inteira no vídeo'],['cover','Cover Story','Capa de revista com título gigante','Capa de Revista'],['headline','Headline Wall','Cartões de manchete entrando um a um','Mural de Manchetes'],['scene','Scene Text','Palavra-chave gigante em parede de texto','Palavra Gigante'],['blackout','Blackout','Tela escurece e a frase brilha em dourado','Apagão Dourado'],['frame','Frame Break','Vídeo em cartão que volta à tela cheia','Cartão Moldura'],['beforeafter','Before and After','Antes, flash e o depois com ✔','Antes e Depois'],['paper','Paper Cut','Recortes de papel e letras de jornal','Recorte de Jornal'],['marker','Air Marker','Marcador desenhado em volta da palavra','Marca-texto no Ar']];
 
 function render(c,t,M){const D=content();F[S.fmt](c,t,M,D);
+  if(!['lista','legenda','frame'].includes(S.fmt)&&S.seta[S.fmt]){c.save();c.globalAlpha=ez.out(prog(t,.6,.5));c.font='500 40px Lora, serif';c.textAlign='center';c.textBaseline='bottom';c.fillStyle='#fff';shadowText(c,1);c.fillText('legenda 👇',W/2,H-(S.mark?90:60));shadowText(c,0);c.restore()}
   if(S.mark){c.font='500 26px Inter, sans-serif';c.textAlign='center';c.textBaseline='bottom';c.fillStyle='rgba(255,255,255,.8)';shadowText(c,1);c.fillText('feito com Motor de Studio IA',W/2,H-36);shadowText(c,0)}}
 
 // vitrine de estilos com demonstração animada
@@ -600,11 +623,13 @@ let lastThumb=0;function drawThumbs(now){if(now-lastThumb<90)return;lastThumb=no
   for(const th of thumbs){if(!th.vis)continue;S.fmt=th.id;try{F[th.id](th.c,t,null,DEMO)}catch(e){}}S.fmt=save;S.mark=saveMark}
 
 function fields(){const f=S.fmt;$('xItems').hidden=!['lista','headline','beforeafter'].includes(f);$('xWord').hidden=!['scene','paper','marker','frame'].includes(f);$('xCover').hidden=f!=='cover';$('xBA').hidden=f!=='beforeafter';
-  $('xFont').hidden=!['legenda','lista','frame'].includes(f);if(window.drawPal)drawPal()}
+  $('xFont').hidden=!['legenda','lista','frame'].includes(f);$('xListBox').hidden=f!=='lista';$('xSeta').hidden=f==='lista';$('seta').checked=!!S.seta[f];if(window.drawPal)drawPal()}
 fields();
 
 function group(id,key,after){$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S[key]=b.dataset.v;for(const c of $(id).querySelectorAll('[data-v]'))c.setAttribute('aria-pressed',c===b);after&&after()})}
-group('font','font');group('style','style',()=>drawPal());window.drawPal=drawPal;
+group('font','font');group('style','style',()=>drawPal());
+$('listBox').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.listBox=b.dataset.v==='1';for(const c of $('listBox').querySelectorAll('[data-v]'))c.setAttribute('aria-pressed',c===b)});
+$('seta').onchange=e=>{S.seta[S.fmt]=e.target.checked};window.drawPal=drawPal;
 const PAL=['#ffffff','#111111','#F5D33B','#F2DE9E','#FF7A1A','#E94F37','#D62F7B','#6D28D9','#2563EB','#1E9E5A'];
 function palKey(){return ['legenda','lista','frame'].includes(S.fmt)?(S.style==='caixa'?'box':'txtc'):'acc'}
 function drawPal(){const k=palKey(),cur=S[k].toLowerCase();$('palL').textContent=k==='box'?'Cor da caixa':k==='txtc'?'Cor do texto':'Cor de destaque';
@@ -622,29 +647,38 @@ let t0=performance.now();function loop(now){if(!S.recording){let t;const M=S.med
 requestAnimationFrame(loop);
 
 // perfil lembrado
-try{const p=JSON.parse(localStorage.getItem('msia-perfil')||'{}');if(p.at)$('at').value=p.at;if(p.nicho)$('nicho').value=p.nicho;if(p.lang)$('lang').value=p.lang}catch(e){}
-const savePerfil=()=>{try{localStorage.setItem('msia-perfil',JSON.stringify({at:$('at').value,nicho:$('nicho').value,lang:$('lang').value}))}catch(e){}};
+try{const p=JSON.parse(localStorage.getItem('msia-perfil')||'{}');if(p.at)$('at').value=p.at;if(p.nicho)$('nicho').value=p.nicho;if(p.lang)$('lang').value=p.lang;if(p.pub)$('pub').value=p.pub;if(p.vende)$('vende').value=p.vende}catch(e){}
+try{const g=k=>localStorage.getItem('roteiroVox.gen.'+k)||'';const n=g('gNicho')==='outro'?g('gNichoOutro'):g('gNicho');if(!$('nicho').value&&n)$('nicho').value=n;if(!$('pub').value&&g('gPublico'))$('pub').value=g('gPublico');if(!$('vende').value&&g('gVende'))$('vende').value=g('gVende')}catch(e){}
+const savePerfil=()=>{try{localStorage.setItem('msia-perfil',JSON.stringify({at:$('at').value,nicho:$('nicho').value,lang:$('lang').value,pub:$('pub').value,vende:$('vende').value}))}catch(e){}};
 
 // mídia
 $('media').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const old=S.media;if(old&&old.url)URL.revokeObjectURL(old.url);
   if(old&&old.el&&old.el.remove)old.el.remove();
   if(f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.playsInline=true;v.preload='auto';v.loop=true;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);v.src=url;v.load();
-    v.onloadeddata=()=>{S.media={type:'video',el:v,url};t0=performance.now();v.play().catch(()=>{});const d=Math.round(v.duration||0);$('soundRow').hidden=false;
+    v.onloadeddata=()=>{S.media={type:'video',el:v,url};t0=performance.now();v.play().catch(()=>{});const d=Math.round(v.duration||0);$('soundRow').style.opacity='1';$('sound').disabled=false;$('soundHint').textContent='';
       const opt=Math.max(10,Math.min(60,Math.floor(d/5)*5));$('dur').value=String(opt);S.dur=opt;$('mediaMsg').textContent='Vídeo carregado ✓ ('+d+'s). Duração ajustada para '+opt+' segundos'+(d>60?' (o máximo é 60)':'')+'. Você pode mudar de 10 a 60 s.'};v.onerror=()=>{$('mediaMsg').textContent='Não consegui abrir esse vídeo. Tente outro arquivo (MP4 ou MOV).'}}
-  else{$('soundRow').hidden=true;const im=new Image();im.onload=()=>{S.media={type:'image',el:im,url};$('mediaMsg').textContent='Foto carregada ✓ Veja a prévia.'};im.src=url}};
+  else{$('soundRow').style.opacity='.5';$('sound').disabled=true;$('soundHint').textContent='(foto não tem som)';const im=new Image();im.onload=()=>{S.media={type:'image',el:im,url};$('mediaMsg').textContent='Foto carregada ✓ Veja a prévia.'};im.src=url}};
 
 // IA
 const handle=()=>{let a=$('at').value.trim().replace(/\s+/g,'');if(!a)return '@seuperfil';return a.startsWith('@')?a:'@'+a};
 let sample=null;use('sample').then(s=>{sample=s;if(!s){$('genMsg').textContent='A IA não está disponível nesta visualização. Escreva seu gancho no campo abaixo.';$('gen').hidden=true;$('capBtn').hidden=true}else autoGen()});
 const errMsg=e=>e&&e.code==='rate_limited'?'Muitos pedidos seguidos. Espere um minuto e tente de novo.':e&&e.code==='not_granted'?'Sem permissão para usar a IA aqui. Escreva à mão.':'Não deu certo agora. Tente de novo.';
 let lastKey='';function autoGen(){const k=$('at').value.trim()+'|'+$('nicho').value.trim();if(sample&&$('at').value.trim()&&$('nicho').value.trim()&&k!==lastKey&&!S.hooks.length)gen()}
-['at','nicho','lang'].forEach(i=>$(i).addEventListener('change',()=>{savePerfil();autoGen()}));
+['at','nicho','lang','pub','vende'].forEach(i=>$(i).addEventListener('change',()=>{savePerfil();autoGen()}));
+const perfilTxt=()=>[$('pub').value.trim()?'Público: '+$('pub').value.trim():'',$('vende').value.trim()?'O que vende ou ensina: '+$('vende').value.trim():''].filter(Boolean).join('\n');
 
 let busy=false;async function gen(){const nicho=$('nicho').value.trim();if(!nicho){$('genMsg').className='msg err';$('genMsg').textContent='Preencha o seu nicho no passo 1.';$('nicho').focus();return}if(!sample||busy)return;
   busy=true;lastKey=$('at').value.trim()+'|'+nicho;const b=$('gen');b.disabled=true;$('genMsg').className='msg';$('genMsg').textContent='O motor está criando 10 ganchos para "'+nicho+'"…';
   const prompt=`Você é roteirista de Reels que viralizam e trazem seguidores. Crie 10 ganchos diferentes para Reels no nicho "${nicho}". Idioma: ${$('lang').value}.
-Regras do gancho: até 14 palavras; começa com um número entre 5 e 12 seguido de uma promessa concreta e específica do nicho; 1 ou 2 palavras-chave em MAIÚSCULAS; desperta curiosidade, medo de errar ou desejo; alguns podem terminar com um parêntese curioso, ex.: "(o 2º quase todo mundo ignora)"; varie os ângulos (erros, sinais, hábitos, processos, cuidados, segredos); nada genérico, sem emoji.
-Exemplos do tom: "9 processos da empresa que a IA resolve em MINUTOS" · "6 sinais "invisíveis" de que a sua empresa está ficando para TRÁS (o 2º quase todo mundo ignora)" · "8 cuidados que são OBRIGAÇÃO com dados de CLIENTES na IA".
+${perfilTxt()}
+Os ganchos precisam ser DESTE nicho e falar com ESTE público, sobre problemas e desejos reais dele. Nada de marketing, Instagram ou perfil, a não ser que o nicho seja esse.
+Misture os formatos, nesta ordem:
+- 3 com número no começo e promessa concreta (ex.: "5 sinais de que você vive no AUTOMÁTICO").
+- 2 em forma de pergunta que a pessoa se faz (ex.: "Por que você se COBRA tanto, mesmo fazendo tudo certo?").
+- 2 de dor, começando com "Se você..." (ex.: "Se você descansa e sente CULPA, assiste até o fim").
+- 2 contrários ao senso comum, começando com "Pare de..." ou "Ninguém te conta que..." (ex.: "Pare de tentar CONTROLAR a ansiedade").
+- 1 de confissão ou mini-história (ex.: "Eu atendi uma paciente que pedia DESCULPA por tudo").
+Regras: até 14 palavras; 1 ou 2 palavras-chave em MAIÚSCULAS; desperta curiosidade, medo de errar ou desejo; nada genérico; sem emoji; não invente números de pesquisa.
 Para cada gancho dê também a palavra-chave principal (1 palavra, a que está em maiúsculas).
 Responda somente com JSON: {"ganchos":[{"gancho":"...","palavra":"..."}]}`;
   try{const r=await sample.json(prompt,{modelTier:'default'});const g=(r&&r.ganchos)||[];if(!g.length)throw{};S.hooks=g.slice(0,10).map(x=>({gancho:String(x.gancho||''),palavra:String(x.palavra||'')}));
@@ -657,9 +691,10 @@ let detCtl=0;async function pick(i){const h=S.hooks[i];[...$('hooks').children].
   $('txt').value=h.gancho;$('word').value=h.palavra;$('items').value='';$('title').value='';$('kick').value='';$('before').value='';$('after').value='';$('cap').value='';
   if(!sample)return;const my=++detCtl;$('genMsg').textContent='Preparando o conteúdo do gancho para todos os estilos…';
   const prompt=`Gancho de um Reel no nicho "${$('nicho').value.trim()}": "${h.gancho}". Idioma: ${$('lang').value}.
+${perfilTxt()}
 Gere o conteúdo para os estilos de edição. Responda somente com JSON:
 {"itens":["..."],"titulo":"...","chamadas":["...","..."],"antes":"...","depois":"..."}
-- itens: exatamente o número de itens que o gancho promete, cada um com até 8 palavras, prático e específico.
+- itens: se o gancho cita um número, exatamente esse número de itens; se não cita, 5 itens que respondem ao gancho. Cada um com até 8 palavras, prático e específico do nicho.
 - titulo: título de capa de revista com até 6 palavras, forte.
 - chamadas: 2 chamadas curtas de capa (até 3 palavras cada).
 - antes: a situação ruim de quem não aplica, até 8 palavras.
@@ -670,8 +705,9 @@ Gere o conteúdo para os estilos de edição. Responda somente com JSON:
 let capCtl=null;$('capBtn').onclick=async()=>{const nicho=$('nicho').value.trim();const hook=$('txt').value.trim();if(!nicho||!hook){$('capMsg').textContent='Preencha o nicho e escolha um gancho primeiro.';return}if(!sample)return;
   if(capCtl)capCtl.abort();capCtl=new AbortController();const b=$('capBtn');b.disabled=true;$('capMsg').textContent='Escrevendo a legenda…';const at=handle();const items=$('items').value.trim();
   const prompt=`Escreva a legenda de um Reel do Instagram. Idioma: ${$('lang').value}. Nicho: ${nicho}. Perfil: ${at}.
+${perfilTxt()}
 Gancho escrito no vídeo: "${hook}"
-${items?'Itens que o gancho promete:\n'+items:'Crie os itens que o gancho promete (o número que ele cita).'}
+${items?'Itens que o gancho promete:\n'+items:'Crie os itens que o gancho promete (o número que ele cita, ou 5 se não citar).'}
 
 Siga EXATAMENTE esta estrutura:
 1) Abertura de 1 ou 2 frases: nomeia a dor ou o desejo e anuncia a lista, terminando com 👇
@@ -854,7 +890,7 @@ async function criar(b,btn,msg){
 $('sGerar').onclick=()=>{const tema=$('sTema').value.trim();if(!tema){$('sMsg').className='msg err';$('sMsg').textContent='Escreva o tema primeiro.';return}
   if(F.obj==='vender'&&!$('sChamada').value.trim()){$('sMsg').className='msg err';$('sMsg').textContent='Diga como a pessoa te chama (ex.: WhatsApp com a palavra VÍDEO).';return}
   criar({tema,objetivo:F.obj,aparecer:F.apar,qtd:F.qtd,material:$('sMat').value.trim(),chamada:$('sChamada').value.trim(),origem:null},$('sGerar'),$('sMsg'))};
-$('sEx').onclick=()=>{const s=exemplo();DB.seqs.unshift(s);DB.atual=s.id;si=0;salvarJa();$('sTema').value=s.tema;$('sMat').value=s.material;$('sChamada').value=s.chamada;$('sChamada2').value=s.chamada;F.obj='ouvir';marca('sObj','ouvir');$('sVenda').hidden=true;$('sMsg').className='msg';$('sMsg').textContent='Exemplo carregado: influenciadora virtual na loja de pijamas.';tudo();$('q2').scrollIntoView({behavior:'smooth'})};
+$('sEx').onclick=()=>{const s=exemplo();DB.seqs.unshift(s);DB.atual=s.id;si=0;salvarJa();$('sTema').value=s.tema;$('sMat').value=s.material;$('sChamada').value=s.chamada;$('sChamada2').value=s.chamada;F.obj='ouvir';marca('sObj','ouvir');$('sVenda').hidden=true;$('sMsg').className='msg';$('sMsg').textContent='';tudo();$('q2').scrollIntoView({behavior:'smooth'})};
 $('sCont').onclick=()=>{const s=atual();const r=$('sResp').value.trim();const m=$('sMsg2');m.className='msg err';
   if(!s){m.textContent='Crie ou abra uma sequência primeiro.';return}if(!r){m.textContent='Cole a resposta que você recebeu.';return}
   if(F.obj2==='vender'&&!$('sChamada2').value.trim()){m.textContent='Diga como a pessoa te chama.';return}
@@ -862,6 +898,10 @@ $('sCont').onclick=()=>{const s=atual();const r=$('sResp').value.trim();const m=
 $('sAbrir').onchange=e=>{DB.atual=e.target.value;si=0;gravar();tudo()};
 
 /* ----- lista de Stories (passo 2) ----- */
+function preencheAdesivo(c){const a=c.adesivo,tx=String(c.texto||'').trim();a.opcoes=a.opcoes||[];
+  if(a.tipo==='enquete'){if(!a.pergunta)a.pergunta=/\?$/.test(tx)?tx:'Isso já aconteceu com você?';if(!a.opcoes.length)a.opcoes=['Sim','Ainda não']}
+  else if(a.tipo==='quiz'){if(!a.pergunta)a.pergunta=/\?$/.test(tx)?tx:'Qual você acha que é a resposta?';if(a.opcoes.length<2)a.opcoes=['Opção A','Opção B','Opção C']}
+  else if(a.tipo==='caixinha'){if(!a.pergunta)a.pergunta='Me conta: qual é a sua maior dúvida sobre isso?'}}
 function adesivoTxt(a){if(!a||a.tipo==='nenhum')return'';return`${TIPOS[a.tipo]}${a.pergunta?': “'+a.pergunta+'”':''}${a.opcoes&&a.opcoes.length?' ('+a.opcoes.join(' / ')+')':''}`}
 function lista(){
   const s=atual();$('sVazio').hidden=!!s;
@@ -873,15 +913,15 @@ function lista(){
    <div class="pnav"><button class="chip" data-a="ant" ${i===0?'disabled':''}>← Anterior</button><b>Story ${i+1} de ${n}</b><button class="chip" data-a="prox" ${i===n-1?'disabled':''}>Próximo →</button></div>
    <div class="row sdots">${s.cards.map((x,k)=>`<button class="chip" data-a="ir" data-n="${k}" aria-pressed="${k===i}" aria-label="Ir para o Story ${k+1}">${k+1}</button>`).join('')}<button class="chip" id="sAdd" aria-label="Adicionar Story">+ Story</button></div>
    ${c.funcao?`<p class="msg" style="margin:6px 0 0">${esc(c.funcao)}</p>`:''}
-   <div class="lab">🎥 O que gravar</div><textarea data-f="visual" rows="2">${esc(c.visual)}</textarea>
-   <div class="lab">🗣️ O que falar</div><textarea data-f="fala" rows="3">${esc(c.fala)}</textarea>
-   <div class="lab">📝 Texto na tela</div><input type="text" data-f="texto" value="${esc(c.texto)}">
+   <div class="lab">🎥 O que gravar</div><textarea data-f="visual" rows="2" placeholder="Ex.: você sentada no consultório, olhando para a câmera">${esc(c.visual)}</textarea>
+   <div class="lab">🗣️ O que falar</div><textarea data-f="fala" rows="3" placeholder="Ex.: Hoje eu quero te mostrar como é uma sessão por dentro.">${esc(c.fala)}</textarea>
+   <div class="lab">📝 Texto na tela</div><input type="text" data-f="texto" placeholder="Ex.: Como é uma sessão?" value="${esc(c.texto)}">
    <div class="lab">📷 Foto ou vídeo deste Story</div>
-   <div class="midia"><label class="chip file">${midias[c.id]?'Trocar foto ou vídeo':'Pôr foto ou vídeo'}<input type="file" accept="image/*,video/*" data-midia="${esc(c.id)}"></label>${midias[c.id]?`<span class="mtag">${midiaTxt(c.id)}</span><button class="chip" data-a="tirar">Tirar</button>`:'<span class="msg" style="margin:0">Opcional. Sem foto, sai com fundo colorido.</span>'}</div>
+   <div class="midia"><label class="chip file">${midias[c.id]?'Trocar foto ou vídeo':'Pôr foto ou vídeo'}<input type="file" accept="image/*,video/*" data-midia="${esc(c.id)}"></label>${midias[c.id]?`<span class="mtag">${midiaTxt(c.id)}</span><button class="chip" data-a="tirar">Remover foto</button>`:'<span class="msg" style="margin:0">Opcional. Sem foto, sai com fundo colorido.</span>'}</div>
    <div class="lab">📌 Adesivo · você coloca dentro do Instagram</div>
    <select data-f="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}"${c.adesivo.tipo===k?' selected':''}>${v}</option>`).join('')}</select>
-   ${c.adesivo.tipo!=='nenhum'?`<label>${c.adesivo.tipo==='link'?'Link':'Pergunta'}</label><input type="text" data-f="pergunta" value="${esc(c.adesivo.pergunta)}">${op?`<label>Opções (separe com /)</label><input type="text" data-f="opcoes" value="${esc(c.adesivo.opcoes.join(' / '))}">`:''}<div class="row" style="margin-top:8px"><button class="chip" data-a="copiarAd">Copiar ${c.adesivo.tipo==='link'?'link':'pergunta'}</button></div>`:''}
-   <div class="row" style="margin-top:12px"><button class="chip" data-a="copiar">Copiar fala</button><button class="chip" data-a="refazer">Refazer este</button><button class="chip" data-a="up" ${i===0?'disabled':''}>Mover ←</button><button class="chip" data-a="down" ${i===n-1?'disabled':''}>Mover →</button><button class="chip" data-a="del">Excluir</button></div>
+   ${c.adesivo.tipo!=='nenhum'?`<label>${c.adesivo.tipo==='link'?'Link':'Pergunta'}</label><input type="text" data-f="pergunta" placeholder="${c.adesivo.tipo==='link'?'Ex.: https://wa.me/5562999999999':'Ex.: Você já fez terapia?'}" value="${esc(c.adesivo.pergunta)}">${op?`<label>Opções (separe com /)</label><input type="text" data-f="opcoes" placeholder="Ex.: Sim / Ainda não" value="${esc(c.adesivo.opcoes.join(' / '))}">`:''}<div class="row" style="margin-top:8px"><button class="chip" data-a="copiarAd">Copiar ${c.adesivo.tipo==='link'?'link':'pergunta'}</button></div>`:''}
+   <div class="row" style="margin-top:12px"><button class="chip" data-a="copiar">Copiar fala</button><button class="chip" data-a="refazer">Refazer este</button><button class="chip" data-a="up" ${i===0?'disabled':''}>Passar para antes</button><button class="chip" data-a="down" ${i===n-1?'disabled':''}>Passar para depois</button><button class="chip" data-a="del">Excluir</button></div>
    <div class="prop"></div></div>`;
   $('sAdd').onclick=e=>{e.stopPropagation();s.cards.push(story('Novo Story','','','',null));si=s.cards.length-1;agenda();lista();post();desenhaPrev()};
 }
@@ -906,9 +946,9 @@ $('sLista').addEventListener('click',async e=>{
   agenda();lista();post();desenhaPrev();
 });
 $('sLista').addEventListener('change',e=>{const id=e.target.dataset.midia;if(!id)return;const s=atual();const i=s.cards.findIndex(c=>c.id===id);$('sSalvo').textContent='Carregando…';
-  carregarMidia(e.target.files[0],id,ok=>{$('sSalvo').textContent=ok?'Mídia colocada no Story '+(i+1)+' ✓':'Não consegui abrir esse arquivo. Tente MP4, MOV ou foto.';if(ok)si=i;lista();post();desenhaPrev()})});
+  carregarMidia(e.target.files[0],id,ok=>{if(ok&&!(s.estilo&&s.estilo.tipoEscolhido)&&est(s).tipo!=='caixa'){s.estilo=Object.assign(est(s),{tipo:'caixa',caixa:'#111111'});agenda()}$('sSalvo').textContent=ok?'Mídia colocada no Story '+(i+1)+' ✓':'Não consegui abrir esse arquivo. Tente MP4, MOV ou foto.';if(ok)si=i;lista();post();desenhaPrev()})});
 $('sLista').addEventListener('input',e=>{if(e.target.dataset.midia)return;const s=atual();const f=e.target.dataset.f;if(!s||!f)return;const i=+e.target.closest('[data-i]').dataset.i;const c=s.cards[i];
-  if(f==='tipo')c.adesivo.tipo=e.target.value;else if(f==='pergunta')c.adesivo.pergunta=e.target.value;else if(f==='opcoes')c.adesivo.opcoes=e.target.value.split('/').map(x=>x.trim()).filter(Boolean);else c[f]=e.target.value;
+  if(f==='tipo'){c.adesivo.tipo=e.target.value;preencheAdesivo(c)}else if(f==='pergunta')c.adesivo.pergunta=e.target.value;else if(f==='opcoes')c.adesivo.opcoes=e.target.value.split('/').map(x=>x.trim()).filter(Boolean);else c[f]=e.target.value;
   agenda();if(f==='tipo'){lista();post();desenhaPrev();return}if(i===si){desenhaPrev();if(f!=='visual')post()}});
 
 /* ----- postar (passo 3) ----- */
@@ -927,19 +967,20 @@ function post(){
    </div>
    ${midias[c.id]&&midias[c.id].tipo==='video'?`<div class="row" style="margin-top:14px"><button class="btn" id="pVid">Gerar vídeo do Story ${si+1}</button><button class="chip" id="pPng">Baixar só a arte do Story ${si+1}</button></div><label class="sw"><input type="checkbox" id="pSom" checked> Manter o som do vídeo</label><p class="msg">O vídeo sai com o texto por cima, até ${Math.min(60,midias[c.id].dur||15)} segundos.</p><div class="bar" id="pBar" hidden><i></i></div><div id="pOut" hidden><video id="pOutV" controls playsinline style="width:100%;max-width:240px;border-radius:14px;margin-top:10px;display:block"></video><div class="row" style="margin-top:10px"><button class="btn" id="pSalvarV">Salvar o vídeo</button></div><p class="msg">Se não salvar, toque e segure o vídeo.</p></div>`:`<div class="row" style="margin-top:14px"><button class="btn" id="pPng">Baixar Story ${si+1}</button></div>`}
    <p class="msg">A arte sai em 1080 × 1920 com o texto na tela. Se o botão não salvar, toque e segure a imagem.</p>
+   ${ad&&ad.tipo!=='nenhum'?`<div class="passo-ad"><b>Depois de baixar: pôr ${ad.tipo==='link'?'o link':ad.tipo==='quiz'?'o quiz':'a '+TIPOS[ad.tipo].toLowerCase()} no Instagram</b><p class="msg" style="margin:6px 0">${ad.tipo==='link'?'':'A '+TIPOS[ad.tipo].toLowerCase()+' não vai na imagem: só funciona (e recebe votos e respostas) se você puser dentro do Instagram.'}</p><ol><li>No Instagram, abra o Story com a arte que você baixou.</li><li>Toque no ícone de adesivo (a carinha quadrada, no alto).</li><li>Escolha <b>${TIPOS[ad.tipo]}</b>.</li><li>Cole ${ad.tipo==='link'?'o link':'a pergunta'}${(ad.tipo==='enquete'||ad.tipo==='quiz')&&ad.opcoes.length?' e escreva as opções: '+esc(ad.opcoes.join(' / ')):''}.</li></ol><button class="chip" id="pCopAd">Copiar ${ad.tipo==='link'?'link':'pergunta'}</button></div>`:''}
    <div class="row" style="margin-top:6px"><button class="chip" id="pRot">Copiar roteiro completo</button></div>
    <p class="msg" id="pMsg"></p></div>`;
   $('pPal').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;s.cor=b.dataset.c;agenda();post();desenhaPrev()};
   const setE=(k,v,re)=>{s.estilo=Object.assign(est(s),{[k]:v});agenda();if(re)post();desenhaPrev()};
   $('aFonte').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setE('fonte',b.dataset.v,1)};
-  $('aTipo').onclick=e=>{const b=e.target.closest('[data-v]');if(b){const ex=est(s);if(b.dataset.v==='caixa'&&!s.estilo?.caixaEscolhida)s.estilo=Object.assign(ex,{caixa:inkFor(s.cor||'#111111')==='#ffffff'?'#ffffff':'#111111'});setE('tipo',b.dataset.v,1)}};
+  $('aTipo').onclick=e=>{const b=e.target.closest('[data-v]');if(b){const ex=est(s);if(b.dataset.v==='caixa'&&!s.estilo?.caixaEscolhida)s.estilo=Object.assign(ex,{caixa:inkFor(s.cor||'#111111')==='#ffffff'?'#ffffff':'#111111'});s.estilo=Object.assign(est(s),{tipoEscolhido:true});setE('tipo',b.dataset.v,1)}};
   if($('aCaixa'))$('aCaixa').onclick=e=>{const b=e.target.closest('[data-c]');if(b){s.estilo=Object.assign(est(s),{caixaEscolhida:true});setE('caixa',b.dataset.c,1)}};
   $('aTxt').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setE('txt',b.dataset.c,1)};
   $('aTam').oninput=e=>{$('aTamV').textContent=e.target.value;setE('tam',+e.target.value,0)};
   $('aPos').oninput=e=>{$('aPosV').textContent=e.target.value+'%';setE('pos',+e.target.value,0)};
   if($('pVid'))$('pVid').onclick=()=>gravarVideo(s,c);
   $('pRot').onclick=()=>copiar(s.cards.map((x,k)=>`STORY ${k+1}\nGrave: ${x.visual}\nFale: ${x.fala}\nTexto na tela: ${x.texto}${x.adesivo.tipo!=='nenhum'?'\nAdesivo: '+adesivoTxt(x.adesivo):''}`).join('\n\n'),$('pMsg'));
-  $('pPng').onclick=baixarArte;
+  $('pPng').onclick=baixarArte;if($('pCopAd'))$('pCopAd').onclick=()=>copiar(ad.pergunta,$('pMsg'));
 }
 function sync(){document.querySelectorAll('.sc').forEach(x=>x.classList.toggle('on',+x.dataset.i===si));post();desenhaPrev()}
 
@@ -956,7 +997,7 @@ function desenha(cv,s,card,comAdesivo){
   if(card.texto){let fs=E.tam,ls;const maxW=W-(E.tipo==='caixa'?220:170)*k;do{c.font=tpl.replace('{s}',fs*k);ls=quebra(c,card.texto,maxW);fs-=4}while((ls.length*fs*1.2>H*0.45||ls.some(l=>c.measureText(l).width>maxW+30*k))&&fs>36);fs+=4;
     c.font=tpl.replace('{s}',fs*k);const lh=fs*1.25*k;let y=H*E.pos/100-(ls.length*lh)/2+lh/2;
     let cor=E.txt||(E.tipo==='caixa'?inkFor(E.caixa):ink);
-    if(E.tipo==='simples'){c.fillStyle='#ff5a1f';c.fillRect(W/2-60*k,y-lh/2-44*k,120*k,10*k)}
+    if(E.tipo==='simples'&&!src){c.fillStyle='#ff5a1f';c.fillRect(W/2-60*k,y-lh/2-44*k,120*k,10*k)}
     ls.forEach(l=>{if(E.tipo==='caixa'){const w=c.measureText(l).width+fs*0.7*k;c.fillStyle=E.caixa;rr(c,W/2-w/2,y-lh/2,w,lh,14*k);c.fill()}
       if(E.tipo==='contorno'){c.lineJoin='round';c.lineWidth=Math.max(6,fs*0.14)*k;c.strokeStyle=inkFor(cor)==='#111111'?'#111111':'#ffffff';c.strokeText(l,W/2,y)}
       c.fillStyle=cor;c.fillText(l,W/2,y);y+=lh})}
@@ -965,13 +1006,13 @@ function desenha(cv,s,card,comAdesivo){
     const ops=(a.tipo==='enquete'||a.tipo==='quiz')?a.opcoes:[];c.font=`600 ${36*k}px Inter,sans-serif`;const ol=ops.map(o=>quebra(c,o,bw-90*k)[0]);
     const bh=(90+pq.length*52+ol.length*78+(a.tipo==='caixinha'?70:0)+30)*k;
     c.save();c.setLineDash([18*k,12*k]);c.lineWidth=5*k;c.strokeStyle=ink;c.globalAlpha=.85;rr(c,x,y0,bw,bh,28*k);c.stroke();c.restore();
-    c.fillStyle=ink;c.globalAlpha=.9;c.font=`600 ${32*k}px Inter,sans-serif`;c.fillText(TIPOS[a.tipo].toUpperCase(),W/2,y0+52*k);
+    c.fillStyle=ink;c.globalAlpha=.9;c.font=`600 ${25*k}px Inter,sans-serif`;c.fillText('LUGAR D'+(a.tipo==='link'?'O LINK':a.tipo==='quiz'?'O QUIZ':'A '+TIPOS[a.tipo].toUpperCase())+' · VOCÊ PÕE NO INSTAGRAM',W/2,y0+52*k);
     let y=y0+(90+26)*k;c.font=`700 ${40*k}px Inter,sans-serif`;pq.forEach(l=>{c.fillText(l,W/2,y);y+=52*k});
     if(a.tipo==='caixinha'){c.globalAlpha=.6;c.font=`500 ${32*k}px Inter,sans-serif`;c.fillText('Toque para responder',W/2,y+20*k);c.globalAlpha=.9}
     y+=26*k;c.font=`600 ${36*k}px Inter,sans-serif`;ol.forEach(o=>{c.save();c.globalAlpha=.35;c.lineWidth=3*k;c.strokeStyle=ink;rr(c,x+40*k,y-30*k,bw-80*k,60*k,30*k);c.stroke();c.restore();c.fillText(o,W/2,y);y+=78*k});c.globalAlpha=1}
 }
 function desenhaPrev(){const s=atual(),cv=$('scv');if(!s){const c=cv.getContext('2d');c.fillStyle='#1b1b1b';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#bbb';c.textAlign='center';c.font='600 46px Inter,sans-serif';c.fillText('Seus Stories aparecem aqui',540,940);$('snote').textContent='Prévia em 9:16.';return}
-  desenha(cv,s,s.cards[si],!gravando);$('snote').textContent=`Prévia do Story ${si+1}. O adesivo pontilhado é só um lembrete: coloque-o no Instagram.`}
+  desenha(cv,s,s.cards[si],!gravando);$('snote').textContent=`Prévia do Story ${si+1}. O quadrado pontilhado mostra onde pôr o adesivo no Instagram. Ele não sai na arte.`}
 
 /* ----- copiar e baixar ----- */
 async function copiar(t,el){window.__ultimaCopia=t;let ok=false;if(t){try{ok=await Promise.race([navigator.clipboard.writeText(t).then(()=>true),new Promise(r=>setTimeout(()=>r(false),900))])}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}}
