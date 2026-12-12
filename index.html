@@ -87,7 +87,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
 .sch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.sch b{font-family:"Space Grotesk",sans-serif;font-size:17px}.sch small{color:var(--mut);font-size:12px}.sch .sp{flex:1}
 .mini{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px}
 .lab{font-size:13px;font-weight:600;color:var(--mut);margin:10px 0 4px}
-.sc textarea{min-height:0}
+.sc textarea{min-height:0;overflow:hidden;resize:none}
 .sc input[type=text],.sc textarea,.sc select{font-size:16px;padding:10px 12px}
 .adv{margin-top:10px;font-size:14px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 9%,var(--bg))}
 .alt{margin-top:10px;padding:12px;border:1px dashed var(--acc);border-radius:12px}.alt p{margin:6px 0}
@@ -894,7 +894,7 @@ function preencheStories(){const o=perfilMotor(),tema=ultimoTema(o),cur=$('sTema
   const us=[o.nicho,o.pub,o.vende].filter(Boolean);const u=$('sUsando');
   if(us.length){u.className='msg';u.textContent='Usando: '+us.join(' · ')}else{u.className='msg err';u.textContent='Preencha o Roteiro ou o Reels neste aparelho para eu puxar seus dados (nicho, público e o que você vende).'}
   $('sSub').textContent=us.length||tema?'Já trouxe o que você contou no Roteiro e no Reels. Confira, mude o que quiser e crie.':'Responda 3 perguntas rápidas.'}
-function ctx(b){const pf=perfilMotor();let t=(pf.nicho?`Nicho: ${pf.nicho}. `:'')+(pf.pub?`Público: ${pf.pub}. `:'')+(pf.vende?`O que vende ou ensina: ${pf.vende}. `:'')+`Tema: ${b.tema}. Objetivo do final: ${{ouvir:'responder',ensinar:'aprender algo',vender:'chamar para comprar'}[b.objetivo]}. Vai aparecer na câmera: ${b.aparecer?'sim':'não'}. Material: ${b.material||'nenhum'}. Quantidade: ${b.qtd} Stories.`;if(b.objetivo==='vender')t+=` Chamada aprovada para o último Story: "${b.chamada||'(não informada)'}".`;if(b.origem)t+=` CONTINUAÇÃO: na sequência anterior o público respondeu (anônimo): "${b.origem.resposta}". Stories anteriores: ${b.origem.resumo}. O primeiro Story entrega o retorno prometido, abrindo com a cena pedida já acontecendo.`;return t}
+function ctx(b){const pf=perfilMotor();let t=(pf.nicho?`Nicho: ${pf.nicho}. `:'')+(pf.pub?`Público: ${pf.pub}. `:'')+(pf.vende?`O que vende ou ensina: ${pf.vende}. `:'')+`Tema: ${b.tema}. Objetivo do final: ${{ouvir:'responder',ensinar:'aprender algo',vender:'chamar para comprar'}[b.objetivo]}. Vai aparecer na câmera: ${b.aparecer?'sim':'não'}. Material: ${b.material||'nenhum'}. Quantidade: ${b.qtd} Stories.`;if(pf.vende)t+=` OFERTA: o produto oferecido é "${pf.vende}". Se o tema não for o próprio produto, ligue os dois com uma ponte clara e verdadeira (ex.: o produto é como a pessoa faz, aprende ou resolve o tema). Se não houver ligação natural, o Story de oferta fala só do produto e não mistura a cena do tema. Nunca coloque na mesma cena o tema e o produto sem explicar a ligação.`;if(b.objetivo==='vender')t+=` Chamada aprovada para o último Story: "${b.chamada||'(não informada)'}".`;if(b.origem)t+=` CONTINUAÇÃO: na sequência anterior o público respondeu (anônimo): "${b.origem.resposta}". Stories anteriores: ${b.origem.resumo}. O primeiro Story entrega o retorno prometido, abrindo com a cena pedida já acontecendo.`;return t}
 async function iaSequencia(b){const r=await sample.json(`Você cria sequências de Instagram Stories.\n${ctx(b)}\n${LOGICA}\n${REGRAS}\nResponda só com JSON: {"stories":[${FORMATO}]} com exatamente ${b.qtd} itens.`,{cache:false});const c=(r&&Array.isArray(r.stories)?r.stories:[]).map(norm).filter(Boolean);if(c.length<3)throw{code:'invalid_json'};return c.slice(0,6)}
 async function iaRefazer(s,i){const lista=s.cards.map((c,k)=>`${k+1}. ${c.fala}`).join('\n');const r=await sample.json(`Você cria sequências de Instagram Stories.\n${ctx(s)}\nSequência atual:\n${lista}\n${REGRAS}\nReescreva APENAS o Story ${i+1} com uma alternativa diferente, mesma função. Responda só com JSON: ${FORMATO}`,{cache:false,modelTier:'quick'});const c=norm(r);if(!c)throw{code:'invalid_json'};return c}
 function refazerModelo(s,i){const c=s.cards[i];const alt=[`Vou ser direta: ${c.texto||c.fala}`,`Pensa comigo: ${c.fala.charAt(0).toLowerCase()+c.fala.slice(1)}`,`Rapidinho: ${c.fala}`];refazerModelo.n=((refazerModelo.n||0)+1)%3;const n=clone(c);n.id=uid();n.fala=alt[refazerModelo.n];n.visual=s.aparecer?(/câmera/.test(c.visual)?'Mostrar o detalhe de perto, sem falar para a câmera.':'Você falando para a câmera, plano fechado.'):'Close nas mãos ou no produto, com narração.';return n}
@@ -949,6 +949,7 @@ function lista(){
    ${c.adesivo.tipo!=='nenhum'?`<label>${c.adesivo.tipo==='link'?'Link':'Pergunta'}</label><input type="text" data-f="pergunta" placeholder="${c.adesivo.tipo==='link'?'Ex.: https://wa.me/5562999999999':'Ex.: Você já fez terapia?'}" value="${esc(c.adesivo.pergunta)}">${op?`<label>Opções (separe com /)</label><input type="text" data-f="opcoes" placeholder="Ex.: Sim / Ainda não" value="${esc(c.adesivo.opcoes.join(' / '))}">`:''}<div class="row" style="margin-top:8px"><button class="chip" data-a="copiarAd">Copiar ${c.adesivo.tipo==='link'?'link':'pergunta'}</button></div>`:''}
    <div class="row" style="margin-top:12px"><button class="chip" data-a="copiar">Copiar fala</button><button class="chip" data-a="refazer">Refazer este</button><button class="chip" data-a="up" ${i===0?'disabled':''}>Passar para antes</button><button class="chip" data-a="down" ${i===n-1?'disabled':''}>Passar para depois</button><button class="chip" data-a="del">Excluir</button></div>
    <div class="prop"></div></div>`;
+  cresceTudo();
   $('sAdd').onclick=e=>{e.stopPropagation();s.cards.push(story('Novo Story','','','',null));si=s.cards.length-1;agenda();lista();post();desenhaPrev()};
 }
 $('sLista').addEventListener('click',async e=>{
@@ -973,7 +974,10 @@ $('sLista').addEventListener('click',async e=>{
 });
 $('sLista').addEventListener('change',e=>{const id=e.target.dataset.midia;if(!id)return;const s=atual();const i=s.cards.findIndex(c=>c.id===id);$('sSalvo').textContent='Carregando…';
   carregarMidia(e.target.files[0],id,ok=>{if(ok&&!(s.estilo&&s.estilo.tipoEscolhido)&&est(s).tipo!=='caixa'){s.estilo=Object.assign(est(s),{tipo:'caixa',caixa:'#111111'});agenda()}$('sSalvo').textContent=ok?'Mídia colocada no Story '+(i+1)+' ✓':'Não consegui abrir esse arquivo. Tente MP4, MOV ou foto.';if(ok)si=i;lista();post();desenhaPrev()})});
-$('sLista').addEventListener('input',e=>{if(e.target.dataset.midia)return;const s=atual();const f=e.target.dataset.f;if(!s||!f)return;const i=+e.target.closest('[data-i]').dataset.i;const c=s.cards[i];
+function cresce(t){if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';const h=t.scrollHeight;if(h>0)t.style.height=(h+2)+'px';else t.style.height=''}
+function cresceTudo(){$('sLista').querySelectorAll('textarea').forEach(cresce)}
+window.addEventListener('resize',cresceTudo);try{let w=0;new ResizeObserver(en=>{const x=Math.round(en[0].contentRect.width);if(x&&x!==w){w=x;cresceTudo()}}).observe($('sLista'))}catch(e){}
+$('sLista').addEventListener('input',e=>{cresce(e.target);if(e.target.dataset.midia)return;const s=atual();const f=e.target.dataset.f;if(!s||!f)return;const i=+e.target.closest('[data-i]').dataset.i;const c=s.cards[i];
   if(f==='tipo'){c.adesivo.tipo=e.target.value;preencheAdesivo(c)}else if(f==='pergunta')c.adesivo.pergunta=e.target.value;else if(f==='opcoes')c.adesivo.opcoes=e.target.value.split('/').map(x=>x.trim()).filter(Boolean);else c[f]=e.target.value;
   agenda();if(f==='tipo'){lista();post();desenhaPrev();return}if(i===si){desenhaPrev();if(f!=='visual')post()}});
 
@@ -1082,7 +1086,7 @@ async function gravarVideo(s,card){
 tudo();
 
 /* ----- abas Reels / Stories ----- */
-function aba(v){$('tabReels').hidden=v!=='reels';$('tabStories').hidden=v!=='stories';document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===v?'true':'false'));try{localStorage.setItem('ssia-aba',v)}catch(e){};if(v==='stories'){desenhaPrev();try{preencheStories()}catch(e){}}}
+function aba(v){$('tabReels').hidden=v!=='reels';$('tabStories').hidden=v!=='stories';document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===v?'true':'false'));try{localStorage.setItem('ssia-aba',v)}catch(e){};if(v==='stories'){desenhaPrev();requestAnimationFrame(cresceTudo);try{preencheStories()}catch(e){}}}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){aba(b.dataset.tab);window.scrollTo(0,0)}});
 let ab='reels';try{ab=localStorage.getItem('ssia-aba')||'reels'}catch(e){}aba(ab);
 }
