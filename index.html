@@ -97,6 +97,8 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
 .bigtxt{font:600 21px/1.35 Inter,sans-serif;margin:2px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.bigtxt.sm{font-size:18px}
 .stick{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed var(--line);background:var(--card)}
 .chip:disabled{opacity:.4}
+#vPalco{position:fixed;right:0;bottom:0;width:144px;height:256px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}#vPalco video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.objs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.objs .oc{min-height:84px;border-radius:14px;text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.objs .oc b{font-size:15px}.objs .oc span{font-size:12.5px;opacity:.75;line-height:1.3}.oc .tag{display:inline-block;align-self:flex-start;font-style:normal;margin-top:auto;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:99px;background:var(--acc);color:var(--accInk);opacity:1}.oc .tag[hidden]{display:none}
 .midia{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.mtag{font-size:14px;font-weight:600}.chip.file{display:inline-flex;align-items:center;position:relative}.chip.file input{position:absolute;opacity:0;width:1px;height:1px}
 .ajustes{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ajt{font-family:"Space Grotesk",sans-serif;font-size:16px}
 .smodal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -454,23 +456,29 @@ Mais leveza"></textarea></div>
       <h2><span class="n">1</span>Sobre o que são seus Stories?</h2>
       <p class="sub"><span id="sSub">Responda 3 perguntas rápidas.</span> Ou <button class="lnk" id="sEx">veja um exemplo com o seu tema</button> (não gasta IA).</p>
       <p class="msg" id="sUsando" style="margin-top:-4px"></p>
-      <label for="sTema">Tema</label>
+      <label for="sTema">Tema <span style="opacity:.6;font-weight:400">(opcional)</span></label>
       <input type="text" id="sTema" placeholder="Ex.: como é uma sessão de terapia online" autocomplete="off">
-      <p class="msg" style="margin-top:4px">O assunto principal destes Stories.</p>
-      <label>O que você quer que o público faça no final?</label>
-      <div class="row" id="sObj">
-        <button class="chip" data-v="ouvir" aria-pressed="true">Responder</button>
-        <button class="chip" data-v="ensinar" aria-pressed="false">Aprender algo</button>
-        <button class="chip" data-v="vender" aria-pressed="false">Me chamar para comprar</button>
+      <p class="msg" style="margin-top:4px">O assunto destes Stories. Se deixar vazio, a IA escolhe um assunto do seu nicho.</p>
+      <label>Qual o objetivo destes Stories?</label>
+      <div class="objs" id="sObj">
+        <button class="chip oc" data-v="ouvir" aria-pressed="true"><b>💬 Engajar</b><span>Enquete, quiz e caixinha: a pessoa responde</span></button>
+        <button class="chip oc" data-v="conexao" aria-pressed="false"><b>🤍 Conexão</b><span>Bastidores e rotina que geram identificação</span></button>
+        <button class="chip oc" data-v="ensinar" aria-pressed="false"><b>⭐ Autoridade</b><span>Erro comum, verdade e demonstração</span></button>
+        <button class="chip oc" data-v="vender" aria-pressed="false"><b>💰 Vender</b><span>A pessoa te chama no direct para comprar</span></button>
       </div>
       <div id="sVenda" hidden><label for="sChamada">Como a pessoa te chama?</label><input type="text" id="sChamada" placeholder="Ex.: Me chama no WhatsApp com a palavra VÍDEO" autocomplete="off"></div>
+      <label>Formato</label>
+      <div class="objs" id="sFmt">
+        <button class="chip oc" data-v="1" aria-pressed="false"><b>1 Story único</b><span>Direto ao ponto: a pessoa responde ou te chama</span><i class="tag" data-rec="1" hidden>MELHOR PARA VENDER</i></button>
+        <button class="chip oc" data-v="seq" aria-pressed="true"><b>Sequência de 3 a 6</b><span>Mais tempo de tela: engaja e aproxima</span><i class="tag" data-rec="seq">MELHOR NO DIA A DIA</i></button>
+      </div>
+      <div id="sQtdBox"><label>Quantos Stories?</label>
+      <div class="row" id="sQtd"><button class="chip" data-v="3" aria-pressed="false">3</button><button class="chip" data-v="4" aria-pressed="true">4</button><button class="chip" data-v="5" aria-pressed="false">5</button><button class="chip" data-v="6" aria-pressed="false">6</button></div></div>
       <label>Você vai aparecer na câmera?</label>
       <div class="row" id="sApar"><button class="chip" data-v="1" aria-pressed="true">Sim</button><button class="chip" data-v="0" aria-pressed="false">Não, só mãos, tela ou produto</button></div>
       <details class="more"><summary>Mais opções</summary>
         <label for="sMat">Sobre o que você quer falar nos Stories? (opcional)</label>
         <textarea id="sMat" rows="2" placeholder="Ex.: mostrar os bastidores do meu atendimento e chamar para a consulta"></textarea>
-        <label>Quantos Stories?</label>
-        <div class="row" id="sQtd"><button class="chip" data-v="3" aria-pressed="false">3</button><button class="chip" data-v="4" aria-pressed="true">4</button><button class="chip" data-v="5" aria-pressed="false">5</button></div>
       </details>
       <div class="row" style="margin-top:16px"><button class="btn" id="sGerar">Criar meus Stories</button></div>
       <p class="msg" id="sOutros" hidden>Quer outros? Mude o tema (ou não) e toque de novo. Cada sequência fica em "Meus Stories salvos".</p>
@@ -483,6 +491,7 @@ Mais leveza"></textarea></div>
       <h2><span class="n">2</span>Seus Stories</h2>
       <p class="sub">Um Story por vez: veja o que gravar e falar, ponha sua foto ou vídeo e baixe. Use ← → para passar. Tudo salva sozinho.</p>
       <p class="msg" id="sVazio">Ainda não há Stories. Faça o passo 1 ou veja o exemplo.</p>
+      <div id="sMultiBox" hidden><div class="row"><label class="chip file">📷 Pôr fotos e vídeos em todos de uma vez<input type="file" accept="image/*,video/*" multiple id="sMulti"></label></div><p class="msg" style="margin-top:4px">Um arquivo para cada Story, na ordem. Se subir menos, os outros ficam com fundo colorido e você completa um por um abaixo.</p><p class="msg" id="sMultiMsg"></p></div>
       <div id="sLista" class="slist"></div>
       <p class="msg" id="sSalvo"></p>
       <div id="sPost"></div>
@@ -494,10 +503,11 @@ Mais leveza"></textarea></div>
       <label for="sResp">Resposta recebida</label>
       <input type="text" id="sResp" placeholder="Ex.: brinco de argola" autocomplete="off">
       <label>E agora, o que você quer?</label>
-      <div class="row" id="sObj2">
-        <button class="chip" data-v="ouvir" aria-pressed="false">Responder</button>
-        <button class="chip" data-v="ensinar" aria-pressed="false">Aprender algo</button>
-        <button class="chip" data-v="vender" aria-pressed="true">Me chamar para comprar</button>
+      <div class="objs" id="sObj2">
+        <button class="chip oc" data-v="ouvir" aria-pressed="false"><b>💬 Engajar</b><span>Enquete, quiz e caixinha: a pessoa responde</span></button>
+        <button class="chip oc" data-v="conexao" aria-pressed="false"><b>🤍 Conexão</b><span>Bastidores e rotina que geram identificação</span></button>
+        <button class="chip oc" data-v="ensinar" aria-pressed="false"><b>⭐ Autoridade</b><span>Erro comum, verdade e demonstração</span></button>
+        <button class="chip oc" data-v="vender" aria-pressed="true"><b>💰 Vender</b><span>A pessoa te chama no direct para comprar</span></button>
       </div>
       <div id="sVenda2"><label for="sChamada2">Como a pessoa te chama?</label><input type="text" id="sChamada2" placeholder="Ex.: Me chama no WhatsApp com a palavra VÍDEO" autocomplete="off"></div>
       <div class="row" style="margin-top:16px"><button class="btn" id="sCont">Criar continuação</button></div>
@@ -512,6 +522,7 @@ Mais leveza"></textarea></div>
 <script>
 {
 const $=id=>document.getElementById(id);
+window.vPalco=window.vPalco||(()=>{let d=document.getElementById('vPalco');if(!d){d=document.createElement('div');d.id='vPalco';document.body.appendChild(d)}return d});
 const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const W=1080,H=1920,cv=$('cv'),ctx=cv.getContext('2d');
 const FONTS={classica:'500 {s}px Lora, serif',elegante:'italic 600 {s}px "Playfair Display", serif',moderna:'800 {s}px Montserrat, sans-serif',forte:'{s}px Anton, sans-serif'};
@@ -666,7 +677,7 @@ const savePerfil=()=>{try{localStorage.setItem('msia-perfil',JSON.stringify({at:
 // mídia
 $('media').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const old=S.media;if(old&&old.url)URL.revokeObjectURL(old.url);
   if(old&&old.el&&old.el.remove)old.el.remove();
-  if(f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.playsInline=true;v.preload='auto';v.loop=true;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);v.src=url;v.load();
+  if(f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.playsInline=true;v.preload='auto';v.loop=true;vPalco().appendChild(v);v.src=url;v.load();
     v.onloadeddata=()=>{S.media={type:'video',el:v,url};t0=performance.now();v.play().catch(()=>{});const d=Math.round(v.duration||0);$('soundRow').style.opacity='1';$('sound').disabled=false;$('soundHint').textContent='';
       const opt=Math.max(10,Math.min(60,Math.floor(d/5)*5));$('dur').value=String(opt);S.dur=opt;$('mediaMsg').textContent='Vídeo carregado ✓ ('+d+'s). Duração ajustada para '+opt+' segundos'+(d>60?' (o máximo é 60)':'')+'. Você pode mudar de 10 a 60 s.'};v.onerror=()=>{$('mediaMsg').textContent='Não consegui abrir esse vídeo. Tente outro arquivo (MP4 ou MOV).'}}
   else{$('soundRow').style.opacity='.5';$('sound').disabled=true;$('soundHint').textContent='(foto não tem som)';const im=new Image();im.onload=()=>{S.media={type:'image',el:im,url};$('mediaMsg').textContent='Foto carregada ✓ Veja a prévia.'};im.src=url}};
@@ -758,6 +769,13 @@ $('copy').onclick=()=>copyCap($('capMsg'));$('copy2').onclick=()=>copyCap($('out
 
 // gravação
 let actx=null;function pickMime(audio){for(const m of(audio?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']:['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'])){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}return ''}
+function vigia(v){let last=v?v.currentTime:0,parado=0,tUlt=performance.now(),voltas=0;
+  return{passo(){if(!v)return;const now=performance.now(),ct=v.currentTime,d=v.duration||0;
+    if(v.paused&&!v.ended)v.play().catch(()=>{});
+    if(ct<last-0.3&&!(d&&last>d-1.2)){voltas++;try{v.currentTime=last}catch(e){}}
+    else if(Math.abs(ct-last)<0.001)parado+=now-tUlt;else{if(parado<300)parado=0;last=ct}
+    tUlt=now},
+   travou(){const p=[];if(voltas)p.push('voltou sozinho '+voltas+'x');if(parado>2500)p.push('ficou parado '+Math.round(parado/1000)+' s');return p.join(', ')}}}
 $('render').onclick=async()=>{
   if(!S.media){$('outMsg').textContent='Envie um vídeo ou foto no passo 4.';return}
   if(!$('txt').value.trim()){$('outMsg').textContent='Escolha ou escreva um gancho no passo 2.';return}
@@ -773,11 +791,11 @@ $('render').onclick=async()=>{
   let rec;try{rec=new MediaRecorder(stream,{mimeType:mime2,videoBitsPerSecond:Math.round(+$('q').value*1e6),audioBitsPerSecond:128000})}catch(e){rec=new MediaRecorder(stream)}
   const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const done=new Promise(r=>rec.onstop=r);
   if(v){const t1=performance.now();await new Promise(r=>{(function w(){if(v.currentTime>0.02||performance.now()-t1>1500)r();else requestAnimationFrame(w)})()})}
-  rec.start(250);const st=performance.now();
-  await new Promise(res=>{function step(){const t=(performance.now()-st)/1000;render(ctx,Math.min(t,dur),S.media);bar.style.width=Math.min(100,t/dur*100)+'%';$('outMsg').textContent='Gravando seu reel… '+Math.max(0,Math.ceil(dur-t))+' s. Deixe esta tela aberta.';if(t>=dur){res();return}requestAnimationFrame(step)}step()});
+  rec.start(250);const st=performance.now();const vg=vigia(v);
+  await new Promise(res=>{function step(){const t=(performance.now()-st)/1000;vg.passo();render(ctx,Math.min(t,dur),S.media);bar.style.width=Math.min(100,t/dur*100)+'%';$('outMsg').textContent='Gravando seu reel… '+Math.max(0,Math.ceil(dur-t))+' s. Deixe esta tela aberta.';if(t>=dur){res();return}requestAnimationFrame(step)}step()});
   rec.stop();await done;S.recording=false;if(v){v.muted=true;if(aSrc){try{v._src.disconnect()}catch(e){}}}t0=performance.now();
   S.blob=new Blob(chunks,{type:(rec.mimeType||mime2).split(';')[0]});const ov=$('outV');if(ov.src)URL.revokeObjectURL(ov.src);ov.src=URL.createObjectURL(S.blob);
-  $('outBox').hidden=false;$('bar').hidden=true;bar.style.width='0';b.disabled=false;b.textContent='Gerar de novo';$('outMsg').textContent='✓ Vídeo pronto ('+(S.blob.size/1048576).toFixed(1)+' MB). Agora é salvar, postar e colar a legenda.'};
+  $('outBox').hidden=false;$('bar').hidden=true;bar.style.width='0';b.disabled=false;b.textContent='Gerar de novo';$('outMsg').textContent=vg.travou()?'⚠️ O celular travou o seu vídeo durante a gravação ('+vg.travou()+'). Assista antes de postar. Se ficou repetindo ou parado, feche outros apps, desligue o Modo de Pouca Energia e toque em Gerar de novo.':'✓ Vídeo pronto ('+(S.blob.size/1048576).toFixed(1)+' MB). Agora é salvar, postar e colar a legenda.'};
 
 let dl=null;use('downloads').then(d=>{dl=d;if(!d)$('ics').parentElement.hidden=true});
 const dlErr=e=>e&&e.code==='declined'?'Download cancelado.':e&&e.code==='host_unavailable'?'Este app não salva arquivos. Abra no navegador.':'Não consegui salvar agora.';
@@ -793,6 +811,7 @@ $('ics').onclick=async()=>{if(!dl)return;const d=new Date(),p=n=>String(n).padSt
 {
 /* ===== Stories (bloco isolado) ===== */
 const $=id=>document.getElementById(id);
+window.vPalco=window.vPalco||(()=>{let d=document.getElementById('vPalco');if(!d){d=document.createElement('div');d.id='vPalco';document.body.appendChild(d)}return d});
 const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -814,7 +833,7 @@ const atual=()=>DB.seqs.find(s=>s.id===DB.atual)||null;
 let si=0;            // story selecionado
 const midias={};     // foto ou vídeo de cada Story (só nesta sessão): id -> {tipo,el,url,dur}
 let gravando=false;
-const vidBox=document.createElement('div');vidBox.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none';document.body.appendChild(vidBox);
+const vidBox=vPalco();
 function carregarMidia(file,id,done){if(!file)return;const url=URL.createObjectURL(file);const old=midias[id];if(old){URL.revokeObjectURL(old.url);if(old.tipo==='video')old.el.remove()}
   if(file.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(file.name)){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.playsInline=true;v.preload='auto';v.loop=true;vidBox.appendChild(v);v.src=url;v.load();
     v.onloadeddata=()=>{midias[id]={tipo:'video',el:v,url,dur:Math.round(v.duration||0)};v.play().catch(()=>{});done(true)};v.onerror=()=>{delete midias[id];done(false)}}
@@ -826,16 +845,20 @@ function salvarJa(){if(gravar())$('sSalvo').textContent='Salvo ✓ '+hora()}
 function agenda(){$('sSalvo').textContent='Salvando…';clearTimeout(salvarT);salvarT=setTimeout(salvarJa,300)}
 
 /* ----- escolhas do passo 1 ----- */
-const F={obj:'ouvir',apar:true,qtd:4,obj2:'vender'};
+const F={obj:'ouvir',apar:true,qtd:4,seq:4,unico:false,obj2:'vender'};
 function grupo(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cb(b.dataset.v)})}
 const marca=(id,v)=>[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)?'true':'false'));
-grupo('sObj',v=>{F.obj=v;$('sVenda').hidden=v!=='vender'});
+const recFmt=()=>{const rec=F.obj==='vender'?'1':'seq';document.querySelectorAll('#sFmt [data-rec]').forEach(t=>t.hidden=t.dataset.rec!==rec)};
+grupo('sObj',v=>{F.obj=v;$('sVenda').hidden=v!=='vender';recFmt()});
+grupo('sFmt',v=>{F.unico=v==='1';F.qtd=F.unico?1:F.seq;$('sQtdBox').hidden=F.unico});
 grupo('sApar',v=>F.apar=v==='1');
-grupo('sQtd',v=>F.qtd=+v);
+grupo('sQtd',v=>{F.seq=+v;if(!F.unico)F.qtd=+v});
 grupo('sObj2',v=>{F.obj2=v;$('sVenda2').hidden=v!=='vender'});
 
 /* ----- modelos prontos (funcionam sem IA) ----- */
-const PASSOS={ouvir:['Situação conhecida','Escolha simples','Pergunta específica','Combinar retorno'],ensinar:['Dúvida concreta','Detalhe visual','Demonstração','Pergunta de aplicação'],vender:['Situação do cliente','Demonstração','Oferta','Convite']};
+const PASSOS={ouvir:['Situação conhecida','Escolha simples','Pergunta específica','Combinar retorno'],conexao:['Bastidor real','Detalhe da rotina','Momento sincero','Pergunta de identificação'],ensinar:['Erro comum','Verdade','Demonstração','Pergunta de aplicação'],vender:['Situação do cliente','Demonstração','Oferta','Convite']};
+const UNICO={ouvir:'Escolha simples',conexao:'Momento sincero',ensinar:'Verdade',vender:'Oferta direta'};
+const OBJN={ouvir:'engajar: o público responde (enquete, quiz, caixinha)',conexao:'conexão: bastidores e rotina que geram identificação',ensinar:'autoridade: erro comum, verdade e demonstração (sem inventar resultados)',vender:'vender: a pessoa chama no direct para comprar'};
 function visualPara(b,i){const m=(b.material||'').trim();if(!b.aparecer){const a=['Mãos mostrando o produto','Gravação de tela com narração','Close no produto, sem rosto','Texto na tela com narração'];return a[i%4]+(m&&i===0?': '+m:'')+'.'}return i===0&&m?'Mostrar '+m+'.':['Você falando para a câmera.','Mostrar o detalhe de perto.','Você na câmera, plano mais fechado.','Você encerra olhando para a câmera.'][i%4]}
 function story(funcao,visual,fala,texto,ad){return{id:uid(),funcao,visual,fala,texto,adesivo:Object.assign({tipo:'nenhum',pergunta:'',opcoes:[]},ad||{})}}
 function passo(p,b,i){
@@ -851,11 +874,18 @@ function passo(p,b,i){
    'Pergunta de aplicação':['E aí, onde você usaria isso hoje? Me manda aqui.','Onde você usaria isso?',{tipo:'caixinha',pergunta:'Eu usaria em…'}],
    'Situação do cliente':[`Se você já passou por ${t}, esse Story é pra você.`,'Já passou por isso?'],
    'Oferta':['É exatamente isso que eu posso fazer por você.','Posso fazer isso por você'],
-   'Convite':[ch||'Quer isso pra você? Me chama aqui.',ch||'Me chama!']
+   'Convite':[ch||'Quer isso pra você? Me chama aqui.',ch||'Me chama!'],
+   'Oferta direta':[`Se você quer resolver ${t}, eu posso te ajudar. ${ch||'Me chama aqui.'}`,`Quer resolver ${t}?\n${ch||'Me chama!'}`,ch?null:{tipo:'caixinha',pergunta:'Quero saber mais'}],
+   'Bastidor real':[`Deixa eu te mostrar como é por trás de ${t}, do jeito que é.`,'Bastidores de hoje'],
+   'Detalhe da rotina':['Esse é um detalhe que quase ninguém vê, mas faz parte do meu dia.','O que ninguém vê'],
+   'Momento sincero':[`Vou ser sincera: ${t} nem sempre é fácil pra mim também.`,'Vou ser sincera'],
+   'Pergunta de identificação':['E com você, é assim também? Me conta.','Com você é assim também?',{tipo:'enquete',pergunta:'Com você é assim também?',opcoes:['Sim, igual','Bem diferente']}],
+   'Erro comum':[`O erro que eu mais vejo em ${t}: fazer no automático, sem entender o porquê.`,`O erro mais comum em ${t}`],
+   'Verdade':[`A verdade sobre ${t} que pouca gente fala: o básico bem feito resolve a maior parte.`,`A verdade sobre ${t}`]
   }[p];
-  return story(p,V,M[0],M[1],M[2]);
+  return story(p,V,M[0],M[1],M[2]||null);
 }
-function passosPara(obj,n){let p=PASSOS[obj].slice();if(n===3)p.splice(1,1);if(n===5)p.splice(p.length-1,0,'Demonstração'===p[p.length-2]?'Detalhe visual':'Demonstração');return p.slice(0,n)}
+function passosPara(obj,n){obj=PASSOS[obj]?obj:'ouvir';if(n<=1)return[UNICO[obj]];let p=PASSOS[obj].slice();if(n===3)p.splice(1,1);const extra=['Detalhe visual','Demonstração','Dúvida concreta','Bastidor real'].filter(x=>!p.includes(x));while(p.length<n&&extra.length)p.splice(p.length-1,0,extra.shift());while(p.length<n)p.splice(p.length-1,0,'Detalhe visual');return p.slice(0,n)}
 function modeloSequencia(b){
   if(b.origem){
     const r=b.origem.resposta;
@@ -877,9 +907,9 @@ function exemplo(){
 
 /* ----- IA (opcional) ----- */
 let sample=null;use('sample').then(s=>{sample=s});
-const REGRAS='Regras: uma ideia por Story. Português do Brasil falado, frases curtas. Se a pessoa não vai aparecer, use mãos, produto, gravação de tela ou narração. NUNCA invente depoimentos, preços, versículos, números ou resultados; se faltar um dado, escreva [preencher: ...]. Para vender, use só a chamada informada.';
-const LOGICA='Lógica: responder = situação conhecida → escolha simples → pergunta específica → combinar retorno. aprender = dúvida concreta → detalhe visual → demonstração → pergunta de aplicação. comprar = situação do cliente → demonstração → oferta → convite com destino claro.';
-function norm(c){if(!c||typeof c!=='object')return null;const s=(v,m)=>String(v??'').trim().slice(0,m);const a=c.adesivo&&typeof c.adesivo==='object'?c.adesivo:{};let tipo=s(a.tipo,20).toLowerCase();if(!TIPOS[tipo])tipo='nenhum';const ops=Array.isArray(a.opcoes)?a.opcoes.map(o=>s(o,40)).filter(Boolean).slice(0,4):[];const o=story(s(c.funcao,60),s(c.visual,300),s(c.fala,500),s(c.texto,140),{tipo,pergunta:s(a.pergunta,120),opcoes:ops});return o.fala||o.texto?o:null}
+const REGRAS='Regras: uma ideia por Story. GANCHO: o texto na tela do primeiro Story é uma pergunta que provoca, seguida de uma segunda linha entre parênteses que vira o jogo (use \\n entre as duas), ex.: "Seu perfil tem 500 seguidores e você posta TODO dia?\\n(o problema não é o seu conteúdo)". Use uma palavra em MAIÚSCULAS para dar ênfase. Texto na tela curto (até 12 palavras por linha). Em "visual", diga o que filmar E o jeito de gravar (ex.: olhando para a câmera, com cara de quem vai contar um segredo). Português do Brasil falado, frases curtas. Se a pessoa não vai aparecer, use mãos, produto, gravação de tela ou narração. NUNCA invente depoimentos, preços, versículos, números ou resultados; se faltar um dado, escreva [preencher: ...]. Para vender, use só a chamada informada.';
+const LOGICA='Lógica: engajar = situação conhecida → escolha simples → pergunta específica → combinar retorno. conexão = bastidor real → detalhe da rotina → momento sincero → pergunta de identificação. autoridade = erro comum → verdade → demonstração → pergunta de aplicação. vender = situação do cliente → demonstração → oferta → convite com destino claro. Story único = gancho + conteúdo + pedido de ação no mesmo Story.';
+function norm(c){if(!c||typeof c!=='object')return null;const s=(v,m)=>String(v??'').trim().slice(0,m);const a=c.adesivo&&typeof c.adesivo==='object'?c.adesivo:{};let tipo=s(a.tipo,20).toLowerCase();if(!TIPOS[tipo])tipo='nenhum';const ops=Array.isArray(a.opcoes)?a.opcoes.map(o=>s(o,40)).filter(Boolean).slice(0,4):[];const o=story(s(c.funcao,60),s(c.visual,300),s(c.fala,500),s(c.texto,140).replace(/\\n/g,'\n').replace(/\n\s*/g,'\n'),{tipo,pergunta:s(a.pergunta,120),opcoes:ops});return o.fala||o.texto?o:null}
 const FORMATO='{"funcao":"","visual":"o que filmar","fala":"o que falar","texto":"texto curto na tela","adesivo":{"tipo":"nenhum|enquete|caixinha|quiz|link","pergunta":"","opcoes":[]}}';
 function perfilMotor(){const o={};try{const p=JSON.parse(localStorage.getItem('msia-perfil')||'{}');o.nicho=p.nicho||'';o.pub=p.pub||'';o.vende=p.vende||''}catch(e){}
   try{const g=k=>localStorage.getItem('roteiroVox.gen.'+k)||'';const n=g('gNicho')==='outro'?g('gNichoOutro'):g('gNicho');if(!o.nicho)o.nicho=n;if(!o.pub)o.pub=g('gPublico');if(!o.vende)o.vende=g('gVende');o.tema=g('gTema')}catch(e){}return o}
@@ -894,8 +924,8 @@ function preencheStories(){const o=perfilMotor(),tema=ultimoTema(o),cur=$('sTema
   const us=[o.nicho,o.pub,o.vende].filter(Boolean);const u=$('sUsando');
   if(us.length){u.className='msg';u.textContent='Usando: '+us.join(' · ')}else{u.className='msg err';u.textContent='Preencha o Roteiro ou o Reels neste aparelho para eu puxar seus dados (nicho, público e o que você vende).'}
   $('sSub').textContent=us.length||tema?'Já trouxe o que você contou no Roteiro e no Reels. Confira, mude o que quiser e crie.':'Responda 3 perguntas rápidas.'}
-function ctx(b){const pf=perfilMotor();let t=(pf.nicho?`Nicho: ${pf.nicho}. `:'')+(pf.pub?`Público: ${pf.pub}. `:'')+(pf.vende?`O que vende ou ensina: ${pf.vende}. `:'')+`Tema: ${b.tema}. Objetivo do final: ${{ouvir:'responder',ensinar:'aprender algo',vender:'chamar para comprar'}[b.objetivo]}. Vai aparecer na câmera: ${b.aparecer?'sim':'não'}. Material: ${b.material||'nenhum'}. Quantidade: ${b.qtd} Stories.`;if(pf.vende)t+=` OFERTA: o produto oferecido é "${pf.vende}". Se o tema não for o próprio produto, ligue os dois com uma ponte clara e verdadeira (ex.: o produto é como a pessoa faz, aprende ou resolve o tema). Se não houver ligação natural, o Story de oferta fala só do produto e não mistura a cena do tema. Nunca coloque na mesma cena o tema e o produto sem explicar a ligação.`;if(b.objetivo==='vender')t+=` Chamada aprovada para o último Story: "${b.chamada||'(não informada)'}".`;if(b.origem)t+=` CONTINUAÇÃO: na sequência anterior o público respondeu (anônimo): "${b.origem.resposta}". Stories anteriores: ${b.origem.resumo}. O primeiro Story entrega o retorno prometido, abrindo com a cena pedida já acontecendo.`;return t}
-async function iaSequencia(b){const r=await sample.json(`Você cria sequências de Instagram Stories.\n${ctx(b)}\n${LOGICA}\n${REGRAS}\nResponda só com JSON: {"stories":[${FORMATO}]} com exatamente ${b.qtd} itens.`,{cache:false});const c=(r&&Array.isArray(r.stories)?r.stories:[]).map(norm).filter(Boolean);if(c.length<3)throw{code:'invalid_json'};return c.slice(0,6)}
+function ctx(b){const pf=perfilMotor();let t=(pf.nicho?`Nicho: ${pf.nicho}. `:'')+(pf.pub?`Público: ${pf.pub}. `:'')+(pf.vende?`O que vende ou ensina: ${pf.vende}. `:'')+`Tema: ${b.tema||'(não informado: ESCOLHA você um subtema específico, útil e atual dentro do nicho, e devolva no campo "tema")'}. Objetivo: ${OBJN[b.objetivo]||OBJN.ouvir}. Vai aparecer na câmera: ${b.aparecer?'sim':'não'}. Material: ${b.material||'nenhum'}. Quantidade: ${b.qtd} Stor${b.qtd===1?'y único (tudo em um: gancho, conteúdo e o pedido de ação)':'ies'}.`;if(pf.vende)t+=` OFERTA: o produto oferecido é "${pf.vende}". Se o tema não for o próprio produto, ligue os dois com uma ponte clara e verdadeira (ex.: o produto é como a pessoa faz, aprende ou resolve o tema). Se não houver ligação natural, o Story de oferta fala só do produto e não mistura a cena do tema. Nunca coloque na mesma cena o tema e o produto sem explicar a ligação.`;if(b.objetivo==='vender')t+=` Chamada aprovada para o último Story: "${b.chamada||'(não informada)'}".`;if(b.origem)t+=` CONTINUAÇÃO: na sequência anterior o público respondeu (anônimo): "${b.origem.resposta}". Stories anteriores: ${b.origem.resumo}. O primeiro Story entrega o retorno prometido, abrindo com a cena pedida já acontecendo.`;return t}
+async function iaSequencia(b){const r=await sample.json(`Você cria sequências de Instagram Stories.\n${ctx(b)}\n${LOGICA}\n${REGRAS}\nResponda só com JSON: {"tema":"o tema usado","stories":[${FORMATO}]} com exatamente ${b.qtd} ${b.qtd===1?'item':'itens'}.`,{cache:false});const c=(r&&Array.isArray(r.stories)?r.stories:[]).map(norm).filter(Boolean);if(c.length<Math.min(3,b.qtd))throw{code:'invalid_json'};if(!b.tema&&r&&r.tema)b.tema=String(r.tema).trim().slice(0,120);return c.slice(0,b.qtd===1?1:6)}
 async function iaRefazer(s,i){const lista=s.cards.map((c,k)=>`${k+1}. ${c.fala}`).join('\n');const r=await sample.json(`Você cria sequências de Instagram Stories.\n${ctx(s)}\nSequência atual:\n${lista}\n${REGRAS}\nReescreva APENAS o Story ${i+1} com uma alternativa diferente, mesma função. Responda só com JSON: ${FORMATO}`,{cache:false,modelTier:'quick'});const c=norm(r);if(!c)throw{code:'invalid_json'};return c}
 function refazerModelo(s,i){const c=s.cards[i];const alt=[`Vou ser direta: ${c.texto||c.fala}`,`Pensa comigo: ${c.fala.charAt(0).toLowerCase()+c.fala.slice(1)}`,`Rapidinho: ${c.fala}`];refazerModelo.n=((refazerModelo.n||0)+1)%3;const n=clone(c);n.id=uid();n.fala=alt[refazerModelo.n];n.visual=s.aparecer?(/câmera/.test(c.visual)?'Mostrar o detalhe de perto, sem falar para a câmera.':'Você falando para a câmera, plano fechado.'):'Close nas mãos ou no produto, com narração.';return n}
 const erroTxt=e=>e&&e.code==='rate_limited'?'Muitos pedidos seguidos.':e&&e.code==='not_granted'?'A IA não foi autorizada.':'A IA não respondeu.';
@@ -905,14 +935,14 @@ async function criar(b,btn,msg){
   btn.disabled=true;const txt=btn.textContent;btn.textContent='Criando…';msg.className='msg';msg.textContent='';
   let cards,modo='modelo';
   if(sample){try{cards=await iaSequencia(b);modo='ia'}catch(e){msg.textContent=erroTxt(e)+' Usei os modelos prontos: edite à vontade.'}}
-  if(!cards)cards=modeloSequencia(b);
+  if(!cards){if(!b.tema)b.tema=perfilMotor().nicho||'o seu assunto';cards=modeloSequencia(b)}
   const s=Object.assign({id:uid(),criado:new Date().toISOString(),cor:'#111111',modo},b,{cards});
   DB.seqs.unshift(s);DB.seqs=DB.seqs.slice(0,30);DB.atual=s.id;si=0;salvarJa();
   btn.disabled=false;btn.textContent=txt;
   if(!msg.textContent)msg.textContent=modo==='ia'?'Pronto: criado com IA.':'Pronto: criado com os modelos (sem IA).';
-  tudo();$('q2').scrollIntoView({behavior:'smooth'});$('sGerar').textContent='Criar outros Stories';$('sOutros').hidden=false;
+  if(!$('sTema').value.trim()&&b.tema&&!b.origem)msg.textContent+=` Tema escolhido: ${b.tema}.`;tudo();$('q2').scrollIntoView({behavior:'smooth'});$('sGerar').textContent='Criar outros Stories';$('sOutros').hidden=false;
 }
-$('sGerar').onclick=()=>{const tema=$('sTema').value.trim();if(!tema){$('sMsg').className='msg err';$('sMsg').textContent='Escreva o tema primeiro.';return}
+$('sGerar').onclick=()=>{let tema=$('sTema').value.trim();if(!tema&&!sample){const pf=perfilMotor();tema=pf.nicho||'';if(!tema){$('sMsg').className='msg err';$('sMsg').textContent='Escreva o tema ou preencha seu nicho no Roteiro ou no Reels.';return}}
   if(F.obj==='vender'&&!$('sChamada').value.trim()){$('sMsg').className='msg err';$('sMsg').textContent='Diga como a pessoa te chama (ex.: WhatsApp com a palavra VÍDEO).';return}
   criar({tema,objetivo:F.obj,aparecer:F.apar,qtd:F.qtd,material:$('sMat').value.trim(),chamada:$('sChamada').value.trim(),origem:null},$('sGerar'),$('sMsg'))};
 $('sEx').onclick=()=>{const tema=$('sTema').value.trim();if(tema){const b={tema,objetivo:F.obj,aparecer:F.apar,qtd:F.qtd,material:$('sMat').value.trim(),chamada:$('sChamada').value.trim(),origem:null};const s=Object.assign({id:uid(),criado:new Date().toISOString(),cor:'#111111',modo:'modelo'},b,{cards:modeloSequencia(b)});DB.seqs.unshift(s);DB.seqs=DB.seqs.slice(0,30);DB.atual=s.id;si=0;salvarJa();$('sMsg').className='msg';$('sMsg').textContent='Exemplo com o seu tema, feito com os modelos prontos (sem IA). Para uma versão escrita pela IA, toque em Criar meus Stories.';tudo();$('q2').scrollIntoView({behavior:'smooth'});return}const s=exemplo();DB.seqs.unshift(s);DB.atual=s.id;si=0;salvarJa();$('sTema').value=s.tema;$('sMat').value=s.material;$('sChamada').value=s.chamada;$('sChamada2').value=s.chamada;F.obj='ouvir';marca('sObj','ouvir');$('sVenda').hidden=true;$('sMsg').className='msg';$('sMsg').textContent='';tudo();$('q2').scrollIntoView({behavior:'smooth'})};
@@ -930,7 +960,7 @@ function preencheAdesivo(c){const a=c.adesivo,tx=String(c.texto||'').trim();a.op
   else if(a.tipo==='caixinha'){if(!a.pergunta)a.pergunta='Me conta: qual é a sua maior dúvida sobre isso?'}}
 function adesivoTxt(a){if(!a||a.tipo==='nenhum')return'';return`${TIPOS[a.tipo]}${a.pergunta?': “'+a.pergunta+'”':''}${a.opcoes&&a.opcoes.length?' ('+a.opcoes.join(' / ')+')':''}`}
 function lista(){
-  const s=atual();$('sVazio').hidden=!!s;
+  const s=atual();$('sVazio').hidden=!!s;$('sMultiBox').hidden=!s;
   if(!s){$('sLista').innerHTML='';return}
   si=Math.min(si,s.cards.length-1);const i=si,c=s.cards[i],n=s.cards.length;
   const o=s.origem?`<p class="cont">Continuação da resposta “${esc(s.origem.resposta)}” · <button class="lnk" data-orig="${esc(s.origem.seqId)}">ver sequência de origem</button></p>`:'';
@@ -972,6 +1002,8 @@ $('sLista').addEventListener('click',async e=>{
   else return;
   agenda();lista();post();desenhaPrev();
 });
+$('sMulti').onchange=e=>{const s=atual();const fs=[...e.target.files].slice(0,6);e.target.value='';if(!s||!fs.length)return;$('sMultiMsg').textContent='Carregando…';const alvo=s.cards.slice(0,fs.length);let falta=alvo.length,ok=0;
+  alvo.forEach((c,i)=>carregarMidia(fs[i],c.id,b=>{if(b)ok++;if(--falta)return;if(ok&&!(s.estilo&&s.estilo.tipoEscolhido)&&est(s).tipo!=='caixa'){s.estilo=Object.assign(est(s),{tipo:'caixa',caixa:'#111111'});agenda()}$('sMultiMsg').textContent=ok===alvo.length?`Colocados nos Stories 1 a ${ok} ✓`+(ok<s.cards.length?` Os outros ficam com fundo colorido; ponha um por um se quiser.`:''):ok?`Coloquei ${ok} de ${alvo.length}. Algum arquivo não abriu.`:'Não consegui abrir esses arquivos. Tente MP4, MOV ou foto.';lista();post();desenhaPrev()}))};
 $('sLista').addEventListener('change',e=>{const id=e.target.dataset.midia;if(!id)return;const s=atual();const i=s.cards.findIndex(c=>c.id===id);$('sSalvo').textContent='Carregando…';
   carregarMidia(e.target.files[0],id,ok=>{if(ok&&!(s.estilo&&s.estilo.tipoEscolhido)&&est(s).tipo!=='caixa'){s.estilo=Object.assign(est(s),{tipo:'caixa',caixa:'#111111'});agenda()}$('sSalvo').textContent=ok?'Mídia colocada no Story '+(i+1)+' ✓':'Não consegui abrir esse arquivo. Tente MP4, MOV ou foto.';if(ok)si=i;lista();post();desenhaPrev()})});
 function cresce(t){if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';const h=t.scrollHeight;if(h>0)t.style.height=(h+2)+'px';else t.style.height=''}
@@ -1021,7 +1053,7 @@ function desenha(cv,s,card,comAdesivo){
   const c=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/1080;const bg=s.cor||'#111111';
   c.fillStyle=bg;c.fillRect(0,0,W,H);let ink=inkFor(bg);
   const md=midias[card.id];const src=md&&(md.tipo==='foto'||md.el.readyState>=2)?md.el:null;
-  if(src){const sw=md.tipo==='video'?src.videoWidth:src.width,sh=md.tipo==='video'?src.videoHeight:src.height;if(sw&&sh){const r=Math.max(W/sw,H/sh),w=sw*r,h=sh*r;c.drawImage(src,(W-w)/2,(H-h)/2,w,h);c.fillStyle='rgba(0,0,0,.30)';c.fillRect(0,0,W,H);ink='#ffffff'}}
+  if(src){const sw=md.tipo==='video'?src.videoWidth:src.width,sh=md.tipo==='video'?src.videoHeight:src.height;if(sw&&sh){const r=Math.max(W/sw,H/sh),w=sw*r,h=sh*r;c.drawImage(src,(W-w)/2,(H-h)/2,w,h);if(est(s).tipo!=='caixa'){c.fillStyle='rgba(0,0,0,.30)';c.fillRect(0,0,W,H)}ink='#ffffff'}}
   c.textAlign='center';c.textBaseline='middle';
   const E=est(s),tpl=SFONTS[E.fonte][1];
   if(card.texto){let fs=E.tam,ls;const maxW=W-(E.tipo==='caixa'?220:170)*k;do{c.font=tpl.replace('{s}',fs*k);ls=quebra(c,card.texto,maxW);fs-=4}while((ls.length*fs*1.2>H*0.45||ls.some(l=>c.measureText(l).width>maxW+30*k))&&fs>36);fs+=4;
@@ -1031,7 +1063,7 @@ function desenha(cv,s,card,comAdesivo){
     ls.forEach(l=>{if(E.tipo==='caixa'){const w=c.measureText(l).width+fs*0.7*k;c.fillStyle=E.caixa;rr(c,W/2-w/2,y-lh/2,w,lh,14*k);c.fill()}
       if(E.tipo==='contorno'){c.lineJoin='round';c.lineWidth=Math.max(6,fs*0.14)*k;c.strokeStyle=inkFor(cor)==='#111111'?'#111111':'#ffffff';c.strokeText(l,W/2,y)}
       c.fillStyle=cor;c.fillText(l,W/2,y);y+=lh})}
-  if(comAdesivo&&card.adesivo.tipo!=='nenhum'){const a=card.adesivo,bw=700*k,x=(W-bw)/2,y0=est(s).pos>52?H*0.1:H*0.62;
+  if(comAdesivo&&card.adesivo.tipo!=='nenhum'){const a=card.adesivo,bw=700*k,x=(W-bw)/2,y0=est(s).pos>52?H*0.14:H*0.62;
     c.font=`700 ${40*k}px Inter,sans-serif`;const pq=quebra(c,a.pergunta||'',bw-70*k).slice(0,3);
     const ops=(a.tipo==='enquete'||a.tipo==='quiz')?a.opcoes:[];c.font=`600 ${36*k}px Inter,sans-serif`;const ol=ops.map(o=>quebra(c,o,bw-90*k)[0]);
     const bh=(90+pq.length*52+ol.length*78+(a.tipo==='caixinha'?70:0)+30)*k;
@@ -1042,7 +1074,8 @@ function desenha(cv,s,card,comAdesivo){
     y+=26*k;c.font=`600 ${36*k}px Inter,sans-serif`;ol.forEach(o=>{c.save();c.globalAlpha=.35;c.lineWidth=3*k;c.strokeStyle=ink;rr(c,x+40*k,y-30*k,bw-80*k,60*k,30*k);c.stroke();c.restore();c.fillText(o,W/2,y);y+=78*k});c.globalAlpha=1}
 }
 function desenhaPrev(){const s=atual(),cv=$('scv');if(!s){const c=cv.getContext('2d');c.fillStyle='#1b1b1b';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#bbb';c.textAlign='center';c.font='600 46px Inter,sans-serif';c.fillText('Seus Stories aparecem aqui',540,940);$('snote').textContent='Prévia em 9:16.';return}
-  desenha(cv,s,s.cards[si],!gravando);$('snote').textContent=`Prévia do Story ${si+1}. O quadrado pontilhado mostra onde pôr o adesivo no Instagram. Ele não sai na arte.`}
+  desenha(cv,s,s.cards[si],!gravando);if(!gravando)faixasIG(cv);$('snote').textContent=`Prévia do Story ${si+1}. As faixas escuras são onde o Instagram cobre: deixe o texto fora delas. O quadrado pontilhado mostra onde pôr o adesivo. Nada disso sai na arte.`}
+function faixasIG(cv){const c=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/1080;c.save();c.fillStyle='rgba(0,0,0,.42)';c.fillRect(0,0,W,250*k);c.fillRect(0,H-340*k,W,340*k);c.setLineDash([14*k,10*k]);c.lineWidth=3*k;c.strokeStyle='rgba(255,255,255,.55)';c.beginPath();c.moveTo(0,250*k);c.lineTo(W,250*k);c.moveTo(0,H-340*k);c.lineTo(W,H-340*k);c.stroke();c.setLineDash([]);c.fillStyle='rgba(255,255,255,.8)';c.font=`600 ${30*k}px Inter,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('O INSTAGRAM COBRE ESTA FAIXA',W/2,150*k);c.fillText('O INSTAGRAM COBRE ESTA FAIXA',W/2,H-170*k);c.restore()}
 
 /* ----- copiar e baixar ----- */
 async function copiar(t,el){window.__ultimaCopia=t;let ok=false;if(t){try{ok=await Promise.race([navigator.clipboard.writeText(t).then(()=>true),new Promise(r=>setTimeout(()=>r(false),900))])}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}}
