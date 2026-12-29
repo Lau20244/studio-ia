@@ -346,7 +346,7 @@ $('sgForgot').onclick=async()=>{const email=$('sgEmail').value.trim().toLowerCas
 
     <section class="step" id="p2">
       <h2><span class="n">2</span>Escolha o seu gancho</h2>
-      <p class="sub">10 ganchos de jeitos diferentes: com número, pergunta, dor, contrário ao senso comum e história. Toque em um para ver na prévia.</p>
+      <p class="sub">10 ganchos de jeitos diferentes: com número, pergunta, dor, contrário ao senso comum e cena. Toque em um para ver na prévia.</p>
       <button class="btn" id="gen">Gerar 10 ganchos</button>
       <p class="msg" id="genMsg"></p>
       <p class="msg uso" hidden></p>
@@ -670,9 +670,30 @@ let t0=performance.now();function loop(now){if(!S.recording){let t;const M=S.med
 requestAnimationFrame(loop);
 
 // perfil lembrado
-try{const p=JSON.parse(localStorage.getItem('msia-perfil')||'{}');if(p.at)$('at').value=p.at;if(p.nicho)$('nicho').value=p.nicho;if(p.lang)$('lang').value=p.lang;if(p.pub)$('pub').value=p.pub;if(p.vende)$('vende').value=p.vende}catch(e){}
-try{const g=k=>localStorage.getItem('roteiroVox.gen.'+k)||'';const n=g('gNicho')==='outro'?g('gNichoOutro'):g('gNicho');if(!$('nicho').value&&n)$('nicho').value=n;if(!$('pub').value&&g('gPublico'))$('pub').value=g('gPublico');if(!$('vende').value&&g('gVende'))$('vende').value=g('gVende')}catch(e){}
-const savePerfil=()=>{try{localStorage.setItem('msia-perfil',JSON.stringify({at:$('at').value,nicho:$('nicho').value,lang:$('lang').value,pub:$('pub').value,vende:$('vende').value}))}catch(e){}};
+// perfil único (nicho, público, o que vende) igual nas 4 abas: vale a última edição, feita em qualquer aba
+const NICHOS_RV=['Dentista','Psicóloga','Nutricionista','Médico(a)','Fisioterapeuta','Esteticista','Advogado(a)','Contador(a)','Personal trainer','Corretor(a) de imóveis','Mentor(a) / coach','Professor(a)'];
+const normN=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const lerMsia=()=>{try{return JSON.parse(localStorage.getItem('msia-perfil')||'{}')||{}}catch(e){return {}}};
+const lerRV=k=>{try{return localStorage.getItem('roteiroVox.gen.'+k)||''}catch(e){return ''}};
+function perfilAtual(){const p=lerMsia(),tM=Number(p.t)||0,tV=Number(lerRV('_t'))||0;
+  const o={at:p.at||'',lang:p.lang||'',nicho:p.nicho||'',pub:p.pub||'',vende:p.vende||'',t:tM};
+  const n=lerRV('gNicho')==='outro'?lerRV('gNichoOutro'):lerRV('gNicho');
+  if(tV>tM){o.nicho=n||o.nicho;o.pub=lerRV('gPublico');o.vende=lerRV('gVende');o.t=tV}
+  else if(!tM&&!tV){if(!o.nicho&&n)o.nicho=n;if(!o.pub)o.pub=lerRV('gPublico');if(!o.vende)o.vende=lerRV('gVende')}
+  return o}
+function aplicarPerfil(avisar){const o=perfilAtual(),ativo=document.activeElement&&document.activeElement.id;let mudou=false;
+  const set=(id,v)=>{const el=$(id);if(!el||ativo===id||el.value===v)return;el.value=v;mudou=true};
+  if(o.at)set('at',o.at);if(o.lang)set('lang',o.lang);set('nicho',o.nicho);set('pub',o.pub);set('vende',o.vende);
+  if(mudou&&avisar&&S.hooks&&S.hooks.length){$('genMsg').className='msg';$('genMsg').textContent='O perfil mudou. Toque em "Gerar outros 10" para ganchos novos.'}
+  return mudou}
+aplicarPerfil(false);
+const savePerfil=()=>{try{const t=Date.now();
+  localStorage.setItem('msia-perfil',JSON.stringify({at:$('at').value,nicho:$('nicho').value,lang:$('lang').value,pub:$('pub').value,vende:$('vende').value,t}));
+  const n=$('nicho').value.trim(),m=NICHOS_RV.find(x=>normN(x)===normN(n)),R=(k,v)=>localStorage.setItem('roteiroVox.gen.'+k,v);
+  if(n){R('gNicho',m||'outro');if(!m)R('gNichoOutro',n)}
+  R('gPublico',$('pub').value);R('gVende',$('vende').value)}catch(e){}};
+window.addEventListener('storage',e=>{if(e.key&&(e.key==='msia-perfil'||e.key.startsWith('roteiroVox.gen.')))aplicarPerfil(true)});
+window.addEventListener('focus',()=>aplicarPerfil(true));
 
 // mídia
 $('media').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const old=S.media;if(old&&old.url)URL.revokeObjectURL(old.url);
@@ -688,6 +709,7 @@ let sample=null;use('sample').then(s=>{sample=s;if(!s){$('genMsg').textContent='
 const errMsg=e=>e&&e.code==='rate_limited'?'Muitos pedidos seguidos. Espere um minuto e tente de novo.':e&&e.code==='not_granted'?'Sem permissão para usar a IA aqui. Escreva à mão.':'Não deu certo agora. Tente de novo.';
 let lastKey='';function autoGen(){const k=$('at').value.trim()+'|'+$('nicho').value.trim();if(sample&&$('at').value.trim()&&$('nicho').value.trim()&&k!==lastKey&&!S.hooks.length)gen()}
 ['at','nicho','lang','pub','vende'].forEach(i=>$(i).addEventListener('change',()=>{savePerfil();autoGen()}));
+['at','nicho','pub','vende'].forEach(i=>$(i).addEventListener('input',savePerfil));
 const perfilTxt=()=>[$('pub').value.trim()?'Público: '+$('pub').value.trim():'',$('vende').value.trim()?'O que vende ou ensina: '+$('vende').value.trim():''].filter(Boolean).join('\n');
 
 let busy=false;async function gen(){const nicho=$('nicho').value.trim();if(!nicho){$('genMsg').className='msg err';$('genMsg').textContent='Preencha o seu nicho no passo 1.';$('nicho').focus();return}if(!sample||busy)return;
@@ -700,8 +722,8 @@ Misture os formatos, nesta ordem:
 - 2 em forma de pergunta que a pessoa se faz (ex.: "Por que você se COBRA tanto, mesmo fazendo tudo certo?").
 - 2 de dor, começando com "Se você..." (ex.: "Se você descansa e sente CULPA, assiste até o fim").
 - 2 contrários ao senso comum, começando com "Pare de..." ou "Ninguém te conta que..." (ex.: "Pare de tentar CONTROLAR a ansiedade").
-- 1 de confissão ou mini-história (ex.: "Eu atendi uma paciente que pedia DESCULPA por tudo").
-Regras: até 14 palavras; 1 ou 2 palavras-chave em MAIÚSCULAS; desperta curiosidade, medo de errar ou desejo; nada genérico; sem emoji; não invente números de pesquisa.
+- 1 de cena imaginada, falando com quem assiste (ex.: "Imagina passar um dia inteiro sem pedir DESCULPA por nada").
+Regras: até 14 palavras; 1 ou 2 palavras-chave em MAIÚSCULAS; desperta curiosidade, medo de errar ou desejo; nada genérico; sem emoji; não invente números de pesquisa; nunca invente cliente, paciente, depoimento nem história que aconteceu com quem grava.
 Para cada gancho dê também a palavra-chave principal (1 palavra, a que está em maiúsculas).
 Responda somente com JSON: {"ganchos":[{"gancho":"...","palavra":"..."}]}`;
   try{const r=await sample.json(prompt,{modelTier:'default'});const g=(r&&r.ganchos)||[];if(!g.length)throw{};S.hooks=g.slice(0,10).map(x=>({gancho:String(x.gancho||''),palavra:String(x.palavra||'')}));
@@ -911,8 +933,12 @@ const REGRAS='Regras: uma ideia por Story. GANCHO: o texto na tela do primeiro S
 const LOGICA='Lógica: engajar = situação conhecida → escolha simples → pergunta específica → combinar retorno. conexão = bastidor real → detalhe da rotina → momento sincero → pergunta de identificação. autoridade = erro comum → verdade → demonstração → pergunta de aplicação. vender = situação do cliente → demonstração → oferta → convite com destino claro. Story único = gancho + conteúdo + pedido de ação no mesmo Story.';
 function norm(c){if(!c||typeof c!=='object')return null;const s=(v,m)=>String(v??'').trim().slice(0,m);const a=c.adesivo&&typeof c.adesivo==='object'?c.adesivo:{};let tipo=s(a.tipo,20).toLowerCase();if(!TIPOS[tipo])tipo='nenhum';const ops=Array.isArray(a.opcoes)?a.opcoes.map(o=>s(o,40)).filter(Boolean).slice(0,4):[];const o=story(s(c.funcao,60),s(c.visual,300),s(c.fala,500),s(c.texto,140).replace(/\\n/g,'\n').replace(/\n\s*/g,'\n'),{tipo,pergunta:s(a.pergunta,120),opcoes:ops});return o.fala||o.texto?o:null}
 const FORMATO='{"funcao":"","visual":"o que filmar","fala":"o que falar","texto":"texto curto na tela","adesivo":{"tipo":"nenhum|enquete|caixinha|quiz|link","pergunta":"","opcoes":[]}}';
-function perfilMotor(){const o={};try{const p=JSON.parse(localStorage.getItem('msia-perfil')||'{}');o.nicho=p.nicho||'';o.pub=p.pub||'';o.vende=p.vende||''}catch(e){}
-  try{const g=k=>localStorage.getItem('roteiroVox.gen.'+k)||'';const n=g('gNicho')==='outro'?g('gNichoOutro'):g('gNicho');if(!o.nicho)o.nicho=n;if(!o.pub)o.pub=g('gPublico');if(!o.vende)o.vende=g('gVende');o.tema=g('gTema')}catch(e){}return o}
+function perfilMotor(){const rd=k=>{try{return localStorage.getItem('roteiroVox.gen.'+k)||''}catch(e){return ''}};let p={};try{p=JSON.parse(localStorage.getItem('msia-perfil')||'{}')||{}}catch(e){}
+  const tM=Number(p.t)||0,tV=Number(rd('_t'))||0,n=rd('gNicho')==='outro'?rd('gNichoOutro'):rd('gNicho');
+  const o={nicho:p.nicho||'',pub:p.pub||'',vende:p.vende||'',tema:rd('gTema')};
+  if(tV>tM){o.nicho=n||o.nicho;o.pub=rd('gPublico');o.vende=rd('gVende')}
+  else if(!tM&&!tV){if(!o.nicho)o.nicho=n;if(!o.pub)o.pub=rd('gPublico');if(!o.vende)o.vende=rd('gVende')}
+  return o}
 const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const TXT0=($('txt')&&$('txt').value)||'';
 function ultimoTema(o){const limpa=s=>String(s||'').replace(/\s+/g,' ').trim();
